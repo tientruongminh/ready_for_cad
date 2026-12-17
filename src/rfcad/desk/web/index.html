@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ready for CAD: drawing checks and document answers</title>
+<meta name="description" content="Reads PDF, DXF and STEP files, compares them, and answers questions with document, revision and page.">
+<meta property="og:title" content="Ready for CAD"><meta property="og:description" content="Catch drawing mismatches before steel is cut."><meta property="og:image" content="/media/film.webp">
+<link rel="icon" href="/icon.svg"><link rel="preload" href="/fonts/barlow-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/site.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js"}}</script></head><body>
+<nav><a class="brand" href="/">Ready for CAD</a><div class="links"><a href="#checks">Checks</a><a href="#answers">Answers</a><a href="#results">Test results</a><a href="https://github.com/tientruongminh/ready_for_cad">GitHub</a></div><a class="b go" href="/desk">Open demo</a></nav>
+
+<header class="hero"><div class="say">
+<h1>Catch drawing mismatches <br>before steel is cut</h1>
+<p>It compares PDF, DXF and STEP files, then answers questions with the document, revision and page.</p>
+<div class="row"><a class="b go" href="/desk">Open demo</a><a class="b" href="#film">Watch film</a></div></div>
+<div class="model" id="model" role="img" aria-label="3D model of a conveyor head end: drive, gear reducer, head pulley, chute and steel frame"><img src="/media/hero.webp" width="1500" height="1350" alt="" fetchpriority="high"></div></header>
+
+<main>
+<section id="film" class="film"><video controls preload="none" playsinline poster="/media/film.webp" width="1920" height="1080" aria-label="Demo film with captions on screen"><source src="/media/film.mp4" type="video/mp4"></video></section>
+
+<section id="checks" class="checks"><h2>Every finding shows both sides</h2>
+<p class="lead">Code reads the values and compares them. Pick a finding to see where each number came from.</p>
+<div class="pick"><div role="tablist" aria-label="Findings" aria-orientation="vertical">
+<button role="tab" id="t0" aria-controls="pair" aria-selected="true"><b>Bearing seat</b><span>The shaft table says 115 mm. Its own revision note says 110 mm.</span></button>
+<button role="tab" id="t1" aria-controls="pair" aria-selected="false" tabindex="-1"><b>Tie beam</b><span>The parts list says 4. The 3D model has 3.</span></button>
+<button role="tab" id="t2" aria-controls="pair" aria-selected="false" tabindex="-1"><b>Base plate</b><span>The general arrangement says 20 mm. The detail says 25 mm.</span></button>
+<button role="tab" id="t3" aria-controls="pair" aria-selected="false" tabindex="-1"><b>Coupling guard</b><span>It is in the 3D model. The parts list stops at item 20.</span></button></div>
+<div id="pair" role="tabpanel" aria-labelledby="t0"><figure><img width="1200" height="660" src="/media/seat-table.webp" alt="Shaft table with 115 mm marked at the drive side bearing seat"><figcaption>204-M-010 revision C, shaft table</figcaption></figure><figure><img width="1200" height="660" src="/media/seat-note.webp" alt="Revision note: bearing seats 110 was 115"><figcaption>204-M-010 revision C, revision note</figcaption></figure></div></div></section>
+
+<section id="answers" class="answers"><h2>Answers you can check on the page</h2>
+<p class="lead">The language model writes the answer. Code then looks for every quote on the page it names.</p>
+<div class="cells">
+<article class="wide"><h3>What is the total coating thickness for the steelwork?</h3><p>The documents disagree. The coating specification gives 250 micron, the general arrangement gives 320 micron.</p>
+<div class="two"><figure><img loading="lazy" width="1260" height="450" src="/media/coat-spec.webp" alt="Coating table, total 250 micron"><figcaption>204-SP-002, page 2</figcaption></figure><figure><img loading="lazy" width="1260" height="450" src="/media/coat-ga.webp" alt="Drawing note, 320 micron total dry film"><figcaption>204-G-001, page 1</figcaption></figure></div></article>
+<article class="tint"><h3>What L10 bearing life is required for the head shaft?</h3><p>Not less than 60 000 hours at peak load.</p><figure><img loading="lazy" width="900" height="450" src="/media/life.webp" alt="Specification clause: L10 bearing life shall be not less than 60 000 hours"><figcaption>204-SP-001 revision 2, page 2</figcaption></figure></article>
+<article><h3>What is the IP rating of the drive motor?</h3><p>The pages list the electric drive motor but do not state its IP rating.</p><p class="src">No source, so no guess</p></article></div></section>
+
+<section class="revise"><h2>A new revision runs the checks again</h2>
+<p class="lead">Approve a corrected drawing and one finding clears. The check also spots the arrangement that still points to the old revision.</p>
+<picture><source media="(prefers-color-scheme:dark)" srcset="/media/approve-dark.webp"><img loading="lazy" width="2160" height="1350" src="/media/approve-light.webp" alt="The app after approving 204-S-001 revision C, with one finding cleared and one new"></picture></section>
+
+<section id="results" class="results"><p class="big">30<span> of 30</span></p><div><h2>Test questions answered correctly</h2>
+<p>Status, source document and values all matched. The median answer took 2.9 seconds with Claude Opus 5.5 on 18 December 2026.</p>
+<p>This is a small set written by the developer on made-up documents. Real project files will be harder.</p>
+<a class="t" href="https://github.com/tientruongminh/ready_for_cad/blob/main/src/rfcad/desk/recorded.json">Read every question and answer</a></div></section>
+
+<section class="gear"><figure><img loading="lazy" width="1600" height="840" src="/media/gear.webp" alt="Single stage gear reducer designed by the same project"></figure>
+<div><h2>The gearbox was designed here too</h2><p>Give it power, speed and ratio. It sizes the gears, shafts, keys and bearings, then writes the 3D model, drawings and calculation report. An engineer still has to check the result.</p></div></section>
+
+<section class="limits"><h2>What works now, and what does not</h2><div>
+<div><h3>In this demo</h3><ul><li>Drawing numbers, revisions and parts lists from PDF</li><li>Scanned pages through OCR</li><li>Findings sent to the responsible engineer's list</li><li>Access by project, issue log, Word report</li><li>CSV for Google Sheets, webhook for n8n or Make</li></ul></div>
+<div><h3>Needs your files and systems</h3><ul><li>Direct sync with Google Drive</li><li>ProSteel, SolidWorks and Navisworks files</li><li>DWG without a DXF export</li><li>Company sign-in</li><li>Time and error rates, before and after</li></ul></div></div></section>
+</main>
+<footer><p><b>Ready for CAD</b></p><p>All projects, drawings and people in the demo are made up. Nothing here is for construction.</p><p>Fonts: Barlow, OFL. Icons: Phosphor, MIT. 3D: three.js, MIT.</p></footer>
+<script type="module" src="/site.js"></script></body></html>

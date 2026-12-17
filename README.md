@@ -1,50 +1,61 @@
-# ready_for_cad
+# Ready for CAD
 
-Đề bài bằng lời → tính toán → bốn bản vẽ (DXF, PDF), mô hình 3D (STEP) và thuyết minh (Word) → mở lại file để đối chiếu.
+Finds where an engineering project's drawings, parts lists and 3D model disagree, and answers questions with the document, revision and page.
 
-Phạm vi: hộp giảm tốc một cấp bánh răng trụ răng thẳng, 0,5–30 kW, 500–3000 vòng/phút, tỉ số truyền 2–6.
+**Live demo: https://readyforcad.31-220-73-205.sslip.io** (no login) · [48-second film](https://readyforcad.31-220-73-205.sslip.io/#film)
+
+[![Frame from the film](src/rfcad/desk/web/media/film.webp)](https://readyforcad.31-220-73-205.sslip.io/#film)
+
+The demo project is the head end of a transfer conveyor, CV-204. All of its documents are made up for this demo. Six mistakes were planted in them.
+
+## What it does
+
+| Part | How |
+|---|---|
+| Cross-check | Reads drawing numbers, revisions, dimensions and parts lists from PDF, DXF, a scanned drawing and a STEP model, then compares them. Fixed rules only. Each difference goes to the responsible engineer; nothing is corrected automatically |
+| Ask | Claude answers from the approved documents. Code looks up every quote on the page it names. If sources disagree, or the answer is not there, the app says so |
+| New revision | Number and revision are read from the title block. A lead approves it, the checks run again, and the app lists what cleared and what is new |
+| Access and log | Access by project, an issue log with notes, a Word report, a CSV for Sheets or Excel, and an optional webhook for n8n, Make or Apps Script |
+| Gearbox design | A written brief becomes a calculation, 2D drawings (DXF, PDF), a 3D model (STEP) and a Word report. See [docs/gearbox.vi.md](docs/gearbox.vi.md) (Vietnamese) |
+
+## Test results
+
+Run on 18 December 2026 with `claude-opus-5-5`, on the made-up documents above:
+
+| Test | Result |
+|---|---|
+| Drawing set with six planted mistakes | 61 checks, those 6 found, no others |
+| Same set without the mistakes | 60 checks, none found |
+| 30 questions: status, citation and value | 30 of 30 |
+| 6 further questions, not used while building | 6 of 6 |
+| Time for one answer | median 2.9 s, longest 7.2 s |
+
+The set is small, and the same person wrote the documents and the questions. These numbers do not predict results on real project files.
+
+## Run it
+
+Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/). The scan is read with RapidOCR, installed with the other packages.
 
 ```bash
-uv sync
-uv run rfcad run examples/de01.txt -o out/de01   # cần Claude CLI đã đăng nhập
-uv run rfcad run examples/de01.json -o out/de01  # không dùng LLM
-uv run rfcad chat out/de01 "cho trục chỗ khớp nối to lên 40" -o out/de01-b
-uv run rfcad web                                 # http://127.0.0.1:8765
-uv run pytest
+uv sync --extra desk
+uv run --extra desk python -m rfcad.desk sample   # write the sample project
+uv run --extra desk python -m rfcad.desk build    # read it and prepare the site
+uv run --extra desk python -m rfcad.desk serve    # http://127.0.0.1:8770
+uv run --extra desk pytest
 ```
 
-## Trang giới thiệu
+Without a model the app replays recorded answers, labelled as recorded. That is how the public demo runs. `DESK_LIVE=1` asks Claude through a signed-in Claude CLI, and `python -m rfcad.desk eval` repeats the question test.
 
-Trang tĩnh và video nằm trong `docs/`. Xem tại máy: `python3 -m http.server -d docs 8000`. Bản vẽ, mô hình và số liệu trên trang lấy từ một lượt chạy thật (`scripts/site_model.py`, `scripts/site_data.py`).
+Deploy with Docker and nginx: `deploy/push.sh <ssh-host>`. The container runs as a non-root user with a read-only file system.
 
-## Cách hoạt động
+## Limits
 
-| File | Việc |
-|---|---|
-| `brief.py` | Claude chỉ trích số từ đề. Đề thiếu số thì dừng, không đoán |
-| `chat.py` | Claude đổi lời nhắn thành đầu vào mới, hoặc giải thích số đã tính. Mọi thay đổi đều chạy lại `calc.py`; số lạ trong câu trả lời bị đánh dấu |
-| `llm.py` | Gọi Claude CLI, không công cụ, kết quả theo khuôn JSON |
-| `calc.py`, `tables.py` | Tính bằng công thức cố định; mỗi trị số kèm cách tính và cờ "giả định" |
-| `body.py` | Trục vào, bánh răng lớn, vỏ hộp, bảng kê chi tiết |
-| `sheet.py`, `wheel.py`, `assembly.py`, `render.py` | Vẽ trục ra, trục vào, bánh răng lớn và bản lắp từ hồ sơ tính |
-| `model.py` | Dựng mô hình 3D bằng CadQuery, xuất STEP và GLB |
-| `viewer.py` | Đổi DXF đã lưu thành SVG bấm được. Tên chi tiết nằm trong dữ liệu mở rộng `RFCAD` của từng nét DXF |
-| `report.py` | Viết thuyết minh từ cùng hồ sơ đó |
-| `verify.py` | Đọc lại DXF, DOCX và STEP đã lưu, so với hồ sơ tính; tìm chi tiết 3D đè lên nhau |
+- Not connected to Google Drive, Google Sheets, ProSteel, Navisworks or SolidWorks. It reads exported PDF, DXF and STEP files. It does not read DWG.
+- The extraction rules fit the layout of the sample drawings. Another company's title block and parts list need their own rules and tests.
+- People are chosen from a menu in the demo. Real use needs a company login.
+- Gearbox design covers one-stage spur reducers: 0.5 to 30 kW, 500 to 3000 rpm, ratio 2 to 6. Its tables have not been checked against the standards, and housing strength, heat and lubrication are not calculated.
+- An engineer must check every result before it is used.
 
-## Chỉnh được bằng chat
+## Third-party
 
-Bốn số đầu vào của đề, khoảng cách trục, ψba, đường kính lắp khớp nối của hai trục, đường kính lắp bánh răng, chiều dài đoạn khớp nối trục ra, ổ lăn của hai trục, vật liệu (thép 45 hoặc 40X). Lựa chọn không đạt bền hoặc ngoài dãy đang có thì bị từ chối kèm lý do. Mỗi lần sửa là một phiên bản mới, bản cũ giữ nguyên.
-
-## Giới hạn
-
-- Chọn giá trị quá lớn so với tải có thể làm chữ trên bản vẽ đè nhau hoặc tràn khung. `verify.py` báo lỗi các bản này.
-- Các bảng tra trong `tables.py` và hệ số giả định **chưa được đối chiếu với tiêu chuẩn và catalogue**. Cần kỹ sư cơ khí kiểm trước khi chế tạo.
-- Dung sai hình học và độ nhám trên bản vẽ là trị số cố định, chưa chọn theo kích thước.
-- Hệ số quá tải khi mở máy là giả định. Vỏ hộp, nắp ổ và bu lông lấy theo kết cấu, chưa tính bền. Chưa tính nhiệt và bôi trơn.
-- Đề trong `examples/` là đề tự đặt. Chưa so kết quả với đồ án hay hộp giảm tốc có thật.
-- `verify.py` chứng minh file khớp hồ sơ tính, không chứng minh thiết kế đúng.
-- Chưa xuất DWG. Phần mềm CAD mở được DXF và lưu lại thành DWG.
-- Bản vẽ chi tiết mới có hai trục và bánh răng lớn. Vỏ hộp và nắp ổ chỉ có trên bản lắp và mô hình 3D.
-
-`src/rfcad/vendor/three` là three.js 0.170.0, giấy phép MIT.
+three.js 0.170.0 (MIT) is in `src/rfcad/vendor/three`. The Barlow fonts use the SIL Open Font License.

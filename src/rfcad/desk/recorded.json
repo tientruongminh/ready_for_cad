@@ -1,0 +1,1796 @@
+{
+ "date": "2026-12-18",
+ "model": "claude-opus-5-5",
+ "questions": 30,
+ "unseen": 6,
+ "unseen_right": 6,
+ "all_right": 30,
+ "status_right": 30,
+ "citations_right": 30,
+ "values_right": 30,
+ "quotes_dropped": 0,
+ "median_seconds": 2.9,
+ "max_seconds": 7.2,
+ "cost_usd": 1.234,
+ "rows": [
+  {
+   "project": "CV-204",
+   "question": "What L10 bearing life is required for the head shaft?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The head shaft bearings must have a calculated L10 life of not less than 60 000 hours at peak load.",
+    "citations": [
+     {
+      "doc": "204-SP-001",
+      "rev": "2",
+      "title": "Mechanical design criteria",
+      "page": 2,
+      "file": "204-SP-001.pdf",
+      "quote": "Bearings shall have a calculated L10 life of not less than 60 000 hours at peak load.",
+      "boxes": [
+       [
+        57.02362,
+        156.54256740000005,
+        408.76017095000026,
+        166.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p2",
+     "204-D-001 p1",
+     "204-D-001 p2",
+     "204-MN-001 p2",
+     "204-SP-002 p2",
+     "204-M-010 p1",
+     "204-QA-001 p2",
+     "204-MN-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0356278,
+    "seconds": 2.6
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the design capacity and belt speed of CV-204?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "CV-204 has a design capacity of 650 t/h (peak, wet basis). Its nominal belt speed is 3.2 m/s.",
+    "citations": [
+     {
+      "doc": "204-SP-001",
+      "rev": "2",
+      "title": "Mechanical design criteria",
+      "page": 1,
+      "file": "204-SP-001.pdf",
+      "quote": "Design capacity | 650 t/h | Peak, wet basis",
+      "boxes": [
+       [
+        57.02362,
+        230.33211820000008,
+        117.0258153,
+        238.83211820000008
+       ],
+       [
+        198.75592,
+        230.33211820000008,
+        224.7498142,
+        238.83211820000008
+       ],
+       [
+        397.18112,
+        230.33211820000008,
+        456.71017045,
+        238.83211820000008
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-SP-001",
+      "rev": "2",
+      "title": "Mechanical design criteria",
+      "page": 1,
+      "file": "204-SP-001.pdf",
+      "quote": "Belt speed | 3.2 m/s | Nominal, bare shell diameter",
+      "boxes": [
+       [
+        57.02362,
+        264.3321182000001,
+        97.19109844999998,
+        272.8321182000001
+       ],
+       [
+        198.75592,
+        264.3321182000001,
+        226.6257914,
+        272.8321182000001
+       ],
+       [
+        397.18112,
+        264.3321182000001,
+        505.3693478,
+        272.8321182000001
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p1",
+     "204-D-001 p1",
+     "204-SP-001 p2",
+     "204-SP-001 p3",
+     "204-MN-001 p1",
+     "204-D-001 p2",
+     "204-MN-001 p2",
+     "204-SP-002 p2"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0345118,
+    "seconds": 3.2
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the total coating thickness for the steelwork?",
+   "expected": "conflict",
+   "got": {
+    "status": "conflict",
+    "answer": "The documents disagree on the total dry film thickness. The structural steel and surface treatment specification 204-SP-002 gives 250 micron, while the head end general arrangement drawing 204-G-001 gives 320 micron (System B).",
+    "citations": [
+     {
+      "doc": "204-SP-002",
+      "rev": "0",
+      "title": "Structural steel and surface treatment",
+      "page": 2,
+      "file": "204-SP-002.pdf",
+      "quote": "Total | 250 micron",
+      "boxes": [
+       [
+        57.02362,
+        213.33211820000008,
+        75.9203474,
+        221.83211820000008
+       ],
+       [
+        397.18112,
+        213.33211820000008,
+        439.22872535000005,
+        221.83211820000008
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-G-001",
+      "rev": "C",
+      "title": "Head end general arrangement",
+      "page": 1,
+      "file": "204-G-001.pdf",
+      "quote": "ALL STEELWORK SURFACE TREATMENT: SYSTEM B, 320 MICRON TOTAL DRY FILM.",
+      "boxes": [
+       [
+        680.3150400000001,
+        392.55384353487347,
+        1027.7129011610073,
+        400.86774970167943
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-002 p2",
+     "204-QA-001 p1",
+     "204-G-001 p1",
+     "204-SP-001 p2",
+     "204-D-001 p2",
+     "204-MN-001 p2",
+     "204-SP-001 p3",
+     "204-S-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0476998,
+    "seconds": 3.5
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "How often do we regrease the plummer blocks?",
+   "expected": "conflict",
+   "got": {
+    "status": "conflict",
+    "answer": "The documents disagree. The plummer block drawing 204-V-003 (rev 2) says to regrease every 2000 running hours, while the maintenance manual 204-MN-001 (rev 0) says every 1500 running hours. Both give 60 g each side.",
+    "citations": [
+     {
+      "doc": "204-V-003",
+      "rev": "2",
+      "title": "Split plummer block PB-110 (scan)",
+      "page": 1,
+      "file": "204-V-003.pdf",
+      "quote": "REGREASE EVERY 2000 RÚNNING HOURS, 60 g EACH SIDE.",
+      "boxes": [
+       [
+        83.41050720214844,
+        621.191162109375,
+        338.442626953125,
+        634.9422607421875
+       ]
+      ],
+      "scan": true
+     },
+     {
+      "doc": "204-MN-001",
+      "rev": "0",
+      "title": "Maintenance manual, head end",
+      "page": 1,
+      "file": "204-MN-001.pdf",
+      "quote": "Regrease plummer blocks, 60 g each side | Every 1500 running hours",
+      "boxes": [
+       [
+        57.02362,
+        202.33211820000008,
+        215.7719031,
+        210.83211820000008
+       ],
+       [
+        303.63782000000003,
+        202.33211820000008,
+        400.97692575,
+        210.83211820000008
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-V-003 p1",
+     "204-MN-001 p1",
+     "204-MN-001 p2",
+     "204-G-001 p1",
+     "204-SP-001 p2",
+     "204-D-001 p2",
+     "204-SP-001 p1",
+     "204-SP-001 p3"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0472918,
+    "seconds": 3.5
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "How thick is the base plate?",
+   "expected": "conflict",
+   "got": {
+    "status": "conflict",
+    "answer": "The documents disagree on the column base plate thickness. Drawing 204-S-001 (base plate and hold-down detail) gives 25 mm, while the parts list on drawing 204-G-001 (head end general arrangement) gives 20 mm.",
+    "citations": [
+     {
+      "doc": "204-S-001",
+      "rev": "B",
+      "title": "Base plate and hold-down detail",
+      "page": 1,
+      "file": "204-S-001.pdf",
+      "quote": "BASE PLATE 25 THK, GRADE AS/NZS 3678-250. 6 OFF.",
+      "boxes": [
+       [
+        56.69292,
+        550.7270903348734,
+        281.71641425655946,
+        559.0409965016794
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-G-001",
+      "rev": "C",
+      "title": "Head end general arrangement",
+      "page": 1,
+      "file": "204-G-001.pdf",
+      "quote": "8 | 6 | BASE PLATE PL20 x 300 x 300 | AS/NZS 3678-250 | 13.8 | 83.1",
+      "boxes": [
+       [
+        683.7166152,
+        145.57268307463664,
+        687.9000509183073,
+        153.09478757426268
+       ],
+       [
+        709.2284292,
+        145.57268307463664,
+        713.4118649183074,
+        153.09478757426268
+       ],
+       [
+        734.7402432,
+        145.57268307463664,
+        841.3682739455543,
+        153.09478757426268
+       ],
+       [
+        955.8426312,
+        145.57268307463664,
+        1016.8899424305451,
+        153.09478757426268
+       ],
+       [
+        1052.2205952000002,
+        145.57268307463664,
+        1066.8607836922622,
+        153.09478757426268
+       ],
+       [
+        1108.9135152000001,
+        145.57268307463664,
+        1123.5537036922622,
+        153.09478757426268
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-S-001 p1",
+     "204-SP-002 p2",
+     "204-SP-001 p3",
+     "204-SP-001 p2",
+     "204-QA-001 p1",
+     "204-G-001 p1",
+     "204-D-001 p2",
+     "204-MN-001 p2"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0483438,
+    "seconds": 3.7
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the drive side bearing seat diameter on the head shaft?",
+   "expected": "conflict",
+   "got": {
+    "status": "conflict",
+    "answer": "The Head Shaft Detail drawing (revision C) disagrees with itself. Its step table gives the drive side bearing seat as Ø115 mm, but its revision C note says the bearing seats are now Ø110 mm, changed from Ø115 mm. Confirm the correct diameter with the drawing's approver before using either value.",
+    "citations": [
+     {
+      "doc": "204-M-010",
+      "rev": "C",
+      "title": "Head shaft detail",
+      "page": 1,
+      "file": "204-M-010.pdf",
+      "quote": "C | BEARING SEAT, DRIVE SIDE | Ø115 | 150 | h7 | 0.8",
+      "boxes": [
+       [
+        60.094495200000004,
+        523.4853695149917,
+        66.38443910186199,
+        532.1951765153877
+       ],
+       [
+        94.11024720000002,
+        523.4853695149917,
+        212.6878050916359,
+        532.1951765153877
+       ],
+       [
+        269.85829920000003,
+        523.4853695149917,
+        291.1650033862111,
+        532.1951765153877
+       ],
+       [
+        332.22051120000003,
+        523.4853695149917,
+        346.75244878747907,
+        532.1951765153877
+       ],
+       [
+        394.5827232,
+        523.4853695149917,
+        404.2706815916527,
+        532.1951765153877
+       ],
+       [
+        439.9370592,
+        523.4853695149917,
+        452.04488069018674,
+        532.1951765153877
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-M-010",
+      "rev": "C",
+      "title": "Head shaft detail",
+      "page": 1,
+      "file": "204-M-010.pdf",
+      "quote": "BEARING SEATS Ø110 WAS Ø115",
+      "boxes": [
+       [
+        785.7638712,
+        675.6514850746368,
+        906.5803263813569,
+        683.1735895742627
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-M-010 p1",
+     "204-QA-001 p1",
+     "204-SP-001 p2",
+     "204-SP-001 p1",
+     "204-MN-001 p2",
+     "204-D-001 p1",
+     "204-MN-001 p1",
+     "204-D-001 p2"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0469038,
+    "seconds": 7.2
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What type of belt cleaner is fitted?",
+   "expected": "missing",
+   "got": {
+    "status": "missing",
+    "answer": "The pages do not state the type of belt cleaner fitted; the mechanical design criteria only say that belt cleaners are covered by other documents, which are not among the pages provided.",
+    "citations": [],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p1",
+     "204-SP-001 p2",
+     "204-SP-002 p2",
+     "204-V-003 p1",
+     "204-MN-001 p1",
+     "204-M-010 p1",
+     "204-D-001 p2",
+     "204-MN-001 p2"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0381998,
+    "seconds": 2.6
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the IP rating of the drive motor?",
+   "expected": "missing",
+   "got": {
+    "status": "missing",
+    "answer": "The pages list the electric drive motor but do not state its IP rating.",
+    "citations": [],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p2",
+     "204-MN-001 p2",
+     "204-D-001 p1",
+     "204-G-001 p1",
+     "204-D-001 p2",
+     "204-V-003 p1",
+     "204-SP-002 p2",
+     "204-SP-001 p3"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.043607799999999995,
+    "seconds": 2.4
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "Who supplies the holdback and how strong must it be?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The purchaser supplies the holdback separately, because it is not included in the reducer supply. It must be rated for at least 150 percent of the full load motor torque.",
+    "citations": [
+     {
+      "doc": "204-D-001",
+      "rev": "B",
+      "title": "Gear reducer datasheet",
+      "page": 2,
+      "file": "204-D-001.pdf",
+      "quote": "The holdback is not included in the reducer supply. The purchaser shall supply it separately.",
+      "boxes": [
+       [
+        57.02362,
+        179.54256740000005,
+        443.5734035500002,
+        189.04256740000005
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-SP-001",
+      "rev": "2",
+      "title": "Mechanical design criteria",
+      "page": 2,
+      "file": "204-SP-001.pdf",
+      "quote": "The holdback shall be rated for at least 150 percent of the\nfull load motor torque.",
+      "boxes": [
+       [
+        57.02362,
+        267.54256740000005,
+        538.2519436500007,
+        277.04256740000005
+       ],
+       [
+        57.02362,
+        281.54256740000005,
+        148.90642680000002,
+        291.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-D-001 p2",
+     "204-SP-001 p2",
+     "204-SP-002 p1",
+     "204-SP-001 p1",
+     "204-SP-001 p3",
+     "204-SP-002 p2",
+     "204-QA-001 p2",
+     "204-QA-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0350038,
+    "seconds": 3.1
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What oil goes in the gear reducer and when is the first oil change?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The gear reducer uses ISO VG 220 mineral gear oil. The first oil change is after 500 running hours. After that, change it every 4000 running hours or 12 months, whichever comes first.",
+    "citations": [
+     {
+      "doc": "204-D-001",
+      "rev": "B",
+      "title": "Gear reducer datasheet",
+      "page": 2,
+      "file": "204-D-001.pdf",
+      "quote": "Oil grade ISO VG 220 mineral gear oil.",
+      "boxes": [
+       [
+        57.02362,
+        122.54256740000005,
+        532.8168044500006,
+        132.04256740000005
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-D-001",
+      "rev": "B",
+      "title": "Gear reducer datasheet",
+      "page": 2,
+      "file": "204-D-001.pdf",
+      "quote": "First oil change after 500 running hours, then every 4000 running hours or\n12 months, whichever comes first.",
+      "boxes": [
+       [
+        57.02362,
+        122.54256740000005,
+        532.8168044500006,
+        132.04256740000005
+       ],
+       [
+        57.02362,
+        136.54256740000005,
+        200.63225575000004,
+        146.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-D-001 p2",
+     "204-SP-001 p2",
+     "204-D-001 p1",
+     "204-G-001 p1",
+     "204-MN-001 p2",
+     "204-SP-002 p2",
+     "204-M-011 p1",
+     "204-S-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0493118,
+    "seconds": 3.2
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What bolt tension is needed on the hold-down bolts?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "Tension the hold-down bolts to 145 kN. Snug tighten them first, then apply the tension after the grout reaches 35 MPa.",
+    "citations": [
+     {
+      "doc": "204-S-001",
+      "rev": "B",
+      "title": "Base plate and hold-down detail",
+      "page": 1,
+      "file": "204-S-001.pdf",
+      "quote": "SNUG TIGHTEN, THEN TENSION TO 145 kN AFTER GROUT REACHES 35 MPa.",
+      "boxes": [
+       [
+        56.69292,
+        602.8845767348735,
+        375.4427174716927,
+        611.1984829016794
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-G-001",
+      "rev": "C",
+      "title": "Head end general arrangement",
+      "page": 1,
+      "file": "204-G-001.pdf",
+      "quote": "HOLD-DOWN BOLTS TO BE TENSIONED TO 204-S-001.",
+      "boxes": [
+       [
+        680.3150400000001,
+        405.59321513487345,
+        906.6862982596981,
+        413.9071213016794
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-S-001 p1",
+     "204-G-001 p1",
+     "204-MN-001 p1",
+     "204-QA-001 p1",
+     "204-SP-001 p3",
+     "204-SP-001 p2",
+     "204-MN-001 p2",
+     "204-V-003 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.048923799999999996,
+    "seconds": 3.8
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What steel grade is used for plate and for hot rolled sections?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "Plate shall be AS/NZS 3678 grade 250. Hot rolled sections shall be AS/NZS 3679.1 grade 300.",
+    "citations": [
+     {
+      "doc": "204-SP-002",
+      "rev": "0",
+      "title": "Structural steel and surface treatment",
+      "page": 1,
+      "file": "204-SP-002.pdf",
+      "quote": "Plate shall be AS/NZS 3678 grade 250.",
+      "boxes": [
+       [
+        57.02362,
+        122.54256740000005,
+        520.6634905500003,
+        132.04256740000005
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-SP-002",
+      "rev": "0",
+      "title": "Structural steel and surface treatment",
+      "page": 1,
+      "file": "204-SP-002.pdf",
+      "quote": "Hot rolled sections shall be AS/NZS 3679.1 grade 300.",
+      "boxes": [
+       [
+        57.02362,
+        122.54256740000005,
+        520.6634905500003,
+        132.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-002 p1",
+     "204-MN-001 p2",
+     "204-SP-002 p2",
+     "204-S-001 p1",
+     "204-D-001 p2",
+     "204-M-011 p1",
+     "204-SP-001 p2",
+     "204-G-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0487998,
+    "seconds": 3.1
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the output speed of the gear reducer?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The output speed of the gear reducer is 122.5 rpm, per datasheet 204-D-001.",
+    "citations": [
+     {
+      "doc": "204-D-001",
+      "rev": "B",
+      "title": "Gear reducer datasheet",
+      "page": 1,
+      "file": "204-D-001.pdf",
+      "quote": "Output speed | 122.5 rpm",
+      "boxes": [
+       [
+        57.02362,
+        193.33211820000008,
+        108.06096984999998,
+        201.83211820000008
+       ],
+       [
+        303.63782000000003,
+        193.33211820000008,
+        341.90856935,
+        201.83211820000008
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-D-001",
+      "rev": "B",
+      "title": "Gear reducer datasheet",
+      "page": 1,
+      "file": "204-D-001.pdf",
+      "quote": "Document No: 204-D-001",
+      "boxes": [
+       [
+        447.3985,
+        44.31251820000011,
+        544.25201095,
+        52.81251820000011
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-D-001 p1",
+     "204-D-001 p2",
+     "204-SP-001 p2",
+     "204-SP-001 p1",
+     "204-G-001 p1",
+     "204-MN-001 p2",
+     "204-SP-002 p2",
+     "204-SP-001 p3"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0446958,
+    "seconds": 2.8
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the head shaft made of?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The head shaft is made of AS 1444-4140 steel, quenched and tempered, as stated on the head shaft detail drawing 204-M-010.",
+    "citations": [
+     {
+      "doc": "204-M-010",
+      "rev": "C",
+      "title": "Head shaft detail",
+      "page": 1,
+      "file": "204-M-010.pdf",
+      "quote": "MATERIAL: AS 1444-4140, QUENCHED AND TEMPERED.",
+      "boxes": [
+       [
+        56.69292,
+        610.2546563348734,
+        288.16700278491714,
+        618.5685625016794
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-M-010",
+      "rev": "C",
+      "title": "Head shaft detail",
+      "page": 1,
+      "file": "204-M-010.pdf",
+      "quote": "204-M-010 | C | 1 OF 1",
+      "boxes": [
+       [
+        685.9843320000001,
+        799.0052375923693,
+        747.2498999483844,
+        811.6740472593733
+       ],
+       [
+        1026.141852,
+        799.0052375923693,
+        1035.2908609396009,
+        811.6740472593733
+       ],
+       [
+        1082.8347720000002,
+        801.8184874951102,
+        1110.6676464359582,
+        810.9241953290962
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p2",
+     "204-D-001 p2",
+     "204-MN-001 p2",
+     "204-SP-002 p2",
+     "204-SP-001 p1",
+     "204-SP-001 p3",
+     "204-QA-001 p1",
+     "204-M-010 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0384118,
+    "seconds": 3.1
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What lagging is on the head pulley?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The head pulley lagging is 12 mm thick diamond groove rubber with a hardness of 60 Shore A.",
+    "citations": [
+     {
+      "doc": "204-M-011",
+      "rev": "B",
+      "title": "Head pulley fabrication",
+      "page": 1,
+      "file": "204-M-011.pdf",
+      "quote": "LAGGING: 12 THK DIAMOND GROOVE RUBBER, 60 SHORE A.",
+      "boxes": [
+       [
+        56.69292,
+        617.0578067348733,
+        309.86516053791723,
+        625.3717129016794
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-M-011 p1",
+     "204-MN-001 p2",
+     "204-SP-001 p2",
+     "204-D-001 p2",
+     "204-SP-002 p2",
+     "204-MN-001 p1",
+     "204-G-001 p1",
+     "204-QA-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0453798,
+    "seconds": 2.9
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "Which inspection steps are hold points?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "There are two hold points: the head shaft ultrasonic test, and the bearing seat diameter and finish check. Neither may be passed without written release by the client representative.",
+    "citations": [
+     {
+      "doc": "204-QA-001",
+      "rev": "1",
+      "title": "Inspection and test plan",
+      "page": 1,
+      "file": "204-QA-001.pdf",
+      "quote": "1 | Head shaft ultrasonic test | No indication above 3 mm flat bottom hole | Hold",
+      "boxes": [
+       [
+        57.02362,
+        142.33211820000008,
+        61.750914550000005,
+        150.83211820000008
+       ],
+       [
+        91.03936999999999,
+        142.33211820000008,
+        186.95074179999997,
+        150.83211820000008
+       ],
+       [
+        255.44881999999998,
+        142.33211820000008,
+        414.20125279999996,
+        150.83211820000008
+       ],
+       [
+        470.88192,
+        142.33211820000008,
+        488.3633651,
+        150.83211820000008
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-QA-001",
+      "rev": "1",
+      "title": "Inspection and test plan",
+      "page": 1,
+      "file": "204-QA-001.pdf",
+      "quote": "3 | Bearing seat diameter and finish | h7 and Ra 0.8 micron | Hold",
+      "boxes": [
+       [
+        57.02362,
+        176.33211820000008,
+        61.750914550000005,
+        184.83211820000008
+       ],
+       [
+        91.03936999999999,
+        176.33211820000008,
+        212.94463684999997,
+        184.83211820000008
+       ],
+       [
+        255.44881999999998,
+        176.33211820000008,
+        336.7176141,
+        184.83211820000008
+       ],
+       [
+        470.88192,
+        176.33211820000008,
+        488.3633651,
+        184.83211820000008
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-QA-001",
+      "rev": "1",
+      "title": "Inspection and test plan",
+      "page": 1,
+      "file": "204-QA-001.pdf",
+      "quote": "A hold point shall not be passed without written release by the client representative.",
+      "boxes": [
+       [
+        57.02362,
+        232.54256740000005,
+        407.67472375000017,
+        242.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-QA-001 p1",
+     "204-S-001 p1",
+     "204-M-010 p1",
+     "204-QA-001 p2",
+     "204-G-001 p1",
+     "204-SP-001 p1",
+     "204-SP-002 p1",
+     "204-SP-001 p3"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0521118,
+    "seconds": 3.4
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What vibration limit applies to the no-load run?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "During the no-load run, vibration velocity of the assembled drive shall not exceed 4.5 mm/s RMS.",
+    "citations": [
+     {
+      "doc": "204-QA-001",
+      "rev": "1",
+      "title": "Inspection and test plan",
+      "page": 2,
+      "file": "204-QA-001.pdf",
+      "quote": "Vibration velocity shall not exceed 4.5 mm/s RMS.",
+      "boxes": [
+       [
+        57.02362,
+        136.54256740000005,
+        369.60978839999996,
+        146.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-QA-001 p2",
+     "204-SP-001 p2",
+     "204-D-001 p2",
+     "204-MN-001 p1",
+     "204-V-003 p1",
+     "204-SP-001 p1",
+     "204-QA-001 p1",
+     "204-SP-002 p2"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0352438,
+    "seconds": 2.9
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the lift mass when we replace the head pulley?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The lift mass is approximately 430 kg, covering the pulley, shaft and plummer blocks lifted as one assembly. Use two slings rated for at least 1 tonne each.",
+    "citations": [
+     {
+      "doc": "204-MN-001",
+      "rev": "0",
+      "title": "Maintenance manual, head end",
+      "page": 2,
+      "file": "204-MN-001.pdf",
+      "quote": "The lift mass of pulley, shaft and plummer blocks is approximately 430\nkg.",
+      "boxes": [
+       [
+        57.02362,
+        122.54256740000005,
+        529.0919542000005,
+        132.04256740000005
+       ],
+       [
+        57.02362,
+        136.54256740000005,
+        265.08195720000003,
+        146.04256740000005
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-MN-001",
+      "rev": "0",
+      "title": "Maintenance manual, head end",
+      "page": 2,
+      "file": "204-MN-001.pdf",
+      "quote": "Use two slings rated for at least 1 tonne each.",
+      "boxes": [
+       [
+        57.02362,
+        136.54256740000005,
+        265.08195720000003,
+        146.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-MN-001 p2",
+     "204-SP-001 p2",
+     "204-V-003 p1",
+     "204-D-001 p2",
+     "204-M-010 p1",
+     "204-SP-002 p2",
+     "204-M-011 p1",
+     "204-MN-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.040479799999999996,
+    "seconds": 3.6
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "How much weld inspection is required on fillet welds?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "Magnetic particle inspection is required on 10 percent of fillet welds. Visual inspection is also required on 100 percent of welds, which includes fillet welds.",
+    "citations": [
+     {
+      "doc": "204-SP-002",
+      "rev": "0",
+      "title": "Structural steel and surface treatment",
+      "page": 1,
+      "file": "204-SP-002.pdf",
+      "quote": "Magnetic particle inspection shall cover 10 percent of fillet welds.",
+      "boxes": [
+       [
+        57.02362,
+        193.54256740000005,
+        403.94987255000007,
+        203.04256740000005
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-SP-002",
+      "rev": "0",
+      "title": "Structural steel and surface treatment",
+      "page": 1,
+      "file": "204-SP-002.pdf",
+      "quote": "Visual inspection shall cover 100\npercent of welds.",
+      "boxes": [
+       [
+        57.02362,
+        179.54256740000005,
+        538.2519399000004,
+        189.04256740000005
+       ],
+       [
+        57.02362,
+        193.54256740000005,
+        403.94987255000007,
+        203.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-002 p1",
+     "204-S-001 p1",
+     "204-M-011 p1",
+     "204-SP-001 p2",
+     "204-QA-001 p1",
+     "204-QA-001 p2",
+     "204-MN-001 p2",
+     "204-SP-001 p3"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0376678,
+    "seconds": 3.0
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the dynamic load rating of the plummer block?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The dynamic load rating of the split plummer block is 610 kN.",
+    "citations": [
+     {
+      "doc": "204-V-003",
+      "rev": "2",
+      "title": "Split plummer block PB-110 (scan)",
+      "page": 1,
+      "file": "204-V-003.pdf",
+      "quote": "DYNAMIC RATING | 610 kN",
+      "boxes": [
+       [
+        709.2893676757812,
+        369.4861755371094,
+        822.7036743164062,
+        386.82452392578125
+       ],
+       [
+        879.1107177734375,
+        368.2904052734375,
+        924.116455078125,
+        385.0309143066406
+       ]
+      ],
+      "scan": true
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-V-003 p1",
+     "204-SP-001 p2",
+     "204-MN-001 p2",
+     "204-QA-001 p2",
+     "204-MN-001 p1",
+     "204-G-001 p1",
+     "204-D-001 p1",
+     "204-D-001 p2"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0433558,
+    "seconds": 2.4
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the belt speed of the SC-310 feed conveyor?",
+   "expected": "missing",
+   "got": {
+    "status": "missing",
+    "answer": "The pages do not state a belt speed for the SC-310 feed conveyor; they cover only the CV-204 transfer conveyor.",
+    "citations": [],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p1",
+     "204-D-001 p1",
+     "204-MN-001 p1",
+     "204-SP-001 p2",
+     "204-D-001 p2",
+     "204-MN-001 p2",
+     "204-SP-002 p2",
+     "204-G-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0437998,
+    "seconds": 2.3
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What tension does the take-up apply to the belt?",
+   "expected": "missing",
+   "got": {
+    "status": "missing",
+    "answer": "The pages do not state the belt tension applied by the take-up; the design criteria say only that the take-up is covered by other documents, which are not among the pages provided.",
+    "citations": [],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p1",
+     "204-MN-001 p1",
+     "204-G-001 p1",
+     "204-S-001 p1",
+     "204-QA-001 p1",
+     "204-SP-002 p2",
+     "204-SP-001 p2",
+     "204-D-001 p2"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.046967800000000004,
+    "seconds": 2.4
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "SC-310",
+   "question": "What is the belt speed of the feed conveyor?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The feed conveyor belt speed is 1.9 m/s.",
+    "citations": [
+     {
+      "doc": "310-SP-001",
+      "rev": "0",
+      "title": "Mechanical design criteria",
+      "page": 1,
+      "file": "310-SP-001.pdf",
+      "quote": "Feed conveyor belt speed | 1.9 m/s",
+      "boxes": [
+       [
+        57.02362,
+        176.33211820000008,
+        154.83586975,
+        184.83211820000008
+       ],
+       [
+        303.63782000000003,
+        176.33211820000008,
+        331.50769140000006,
+        184.83211820000008
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "310-SP-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0152478,
+    "seconds": 2.6
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "SC-310",
+   "question": "What L10 bearing life is required for the screen?",
+   "expected": "missing",
+   "got": {
+    "status": "missing",
+    "answer": "The pages do not state a required L10 bearing life for the screen.",
+    "citations": [],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "310-SP-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0144998,
+    "seconds": 2.4
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What backfill grout strength do we need before tensioning the anchors?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The grout under the base plates must reach 35 MPa before the hold-down bolts are tensioned to 145 kN. Snug tighten the bolts first.",
+    "citations": [
+     {
+      "doc": "204-S-001",
+      "rev": "B",
+      "title": "Base plate and hold-down detail",
+      "page": 1,
+      "file": "204-S-001.pdf",
+      "quote": "SNUG TIGHTEN, THEN TENSION TO 145 kN AFTER GROUT REACHES 35 MPa.",
+      "boxes": [
+       [
+        56.69292,
+        602.8845767348735,
+        375.4427174716927,
+        611.1984829016794
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-S-001 p1",
+     "204-MN-001 p1",
+     "204-G-001 p1",
+     "204-M-010 p1",
+     "204-SP-001 p2",
+     "204-D-001 p2",
+     "204-MN-001 p2",
+     "204-SP-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0507958,
+    "seconds": 2.8
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "How big must the chute inspection door be?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The head chute inspection door must be at least 450 mm by 450 mm.",
+    "citations": [
+     {
+      "doc": "204-SP-001",
+      "rev": "2",
+      "title": "Mechanical design criteria",
+      "page": 3,
+      "file": "204-SP-001.pdf",
+      "quote": "The inspection door\nshall be at least 450 mm by 450 mm.",
+      "boxes": [
+       [
+        57.02362,
+        179.54256740000005,
+        524.8707641000004,
+        189.04256740000005
+       ],
+       [
+        57.02362,
+        193.54256740000005,
+        212.26140430000004,
+        203.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p3",
+     "204-QA-001 p1",
+     "204-QA-001 p2",
+     "204-SP-002 p1",
+     "204-G-001 p1",
+     "204-SP-001 p1",
+     "204-SP-001 p2",
+     "204-SP-002 p2"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0447198,
+    "seconds": 2.5
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "How much axial float does the free side bearing need?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The free side bearing must allow 4 mm of axial movement for thermal growth, per the mechanical design criteria (204-SP-001).",
+    "citations": [
+     {
+      "doc": "204-SP-001",
+      "rev": "2",
+      "title": "Mechanical design criteria",
+      "page": 2,
+      "file": "204-SP-001.pdf",
+      "quote": "The free side bearing shall allow 4 mm of axial movement for thermal growth.",
+      "boxes": [
+       [
+        57.02362,
+        176.54256740000005,
+        512.7035279500003,
+        186.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p2",
+     "204-M-010 p1",
+     "204-MN-001 p1",
+     "204-QA-001 p2",
+     "204-SP-001 p3",
+     "204-QA-001 p1",
+     "204-V-003 p1",
+     "204-SP-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0388598,
+    "seconds": 2.9
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the paint colour of the guards?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "The guards are painted safety yellow, colour Y14. The structural steel and surface treatment specification gives the colour code, and the mechanical design criteria also calls for safety yellow.",
+    "citations": [
+     {
+      "doc": "204-SP-002",
+      "rev": "0",
+      "title": "Structural steel and surface treatment",
+      "page": 2,
+      "file": "204-SP-002.pdf",
+      "quote": "Y14 safety yellow for guards and handrails",
+      "boxes": [
+       [
+        57.02362,
+        235.54256740000005,
+        437.7425942500003,
+        245.04256740000005
+       ]
+      ],
+      "scan": false
+     },
+     {
+      "doc": "204-SP-001",
+      "rev": "2",
+      "title": "Mechanical design criteria",
+      "page": 3,
+      "file": "204-SP-001.pdf",
+      "quote": "Guards shall be painted safety yellow",
+      "boxes": [
+       [
+        57.02362,
+        122.54256740000005,
+        525.4505966000005,
+        132.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-002 p2",
+     "204-SP-001 p3",
+     "204-MN-001 p1",
+     "204-SP-001 p2",
+     "204-D-001 p2",
+     "204-MN-001 p2",
+     "204-SP-001 p1",
+     "204-QA-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0344598,
+    "seconds": 2.8
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "What is the motor full load current?",
+   "expected": "missing",
+   "got": {
+    "status": "missing",
+    "answer": "The pages do not state the motor full load current; they describe the motor only by its power rating and pole count.",
+    "citations": [],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-SP-001 p2",
+     "204-QA-001 p2",
+     "204-M-011 p1",
+     "204-G-001 p1",
+     "204-D-001 p2",
+     "204-MN-001 p2",
+     "204-SP-002 p2",
+     "204-SP-001 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.044843799999999996,
+    "seconds": 2.8
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  },
+  {
+   "project": "CV-204",
+   "question": "How long do we keep test records?",
+   "expected": "answered",
+   "got": {
+    "status": "answered",
+    "answer": "Test records shall be kept for 10 years.",
+    "citations": [
+     {
+      "doc": "204-QA-001",
+      "rev": "1",
+      "title": "Inspection and test plan",
+      "page": 2,
+      "file": "204-QA-001.pdf",
+      "quote": "Test records shall be kept for 10 years.",
+      "boxes": [
+       [
+        57.02362,
+        179.54256740000005,
+        221.23723325,
+        189.04256740000005
+       ]
+      ],
+      "scan": false
+     }
+    ],
+    "dropped": [],
+    "unsupported": [],
+    "searched": [
+     "204-QA-001 p2",
+     "204-MN-001 p2",
+     "204-QA-001 p1",
+     "204-G-001 p1",
+     "204-M-010 p1"
+    ],
+    "model": "claude-opus-5-5",
+    "cost_usd": 0.0380478,
+    "seconds": 2.6
+   },
+   "score": {
+    "status": true,
+    "citation": true,
+    "value": true
+   }
+  }
+ ]
+}

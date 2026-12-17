@@ -1,0 +1,36 @@
+"""Test questions with the answer an engineer would accept. Written from the sample documents before any model answer was seen."""
+# project, question, status, documents that must be cited, values that must be in the answer
+QUESTIONS = [
+    ("CV-204", "What L10 bearing life is required for the head shaft?", "answered", ["204-SP-001"], ["60000"]),
+    ("CV-204", "What is the design capacity and belt speed of CV-204?", "answered", ["204-SP-001"], ["650", "3.2"]),
+    ("CV-204", "What is the total coating thickness for the steelwork?", "conflict", ["204-SP-002", "204-G-001"], ["250", "320"]),
+    ("CV-204", "How often do we regrease the plummer blocks?", "conflict", ["204-MN-001", "204-V-003"], ["1500", "2000"]),
+    ("CV-204", "How thick is the base plate?", "conflict", ["204-G-001", "204-S-001"], ["20", "25"]),
+    ("CV-204", "What is the drive side bearing seat diameter on the head shaft?", "conflict", ["204-M-010"], ["115", "110"]),
+    ("CV-204", "What type of belt cleaner is fitted?", "missing", [], []),
+    ("CV-204", "What is the IP rating of the drive motor?", "missing", [], []),
+    ("CV-204", "Who supplies the holdback and how strong must it be?", "answered", ["204-D-001", "204-SP-001"], ["150"]),
+    ("CV-204", "What oil goes in the gear reducer and when is the first oil change?", "answered", ["204-D-001"], ["220", "500"]),
+    ("CV-204", "What bolt tension is needed on the hold-down bolts?", "answered", ["204-S-001"], ["145"]),
+    ("CV-204", "What steel grade is used for plate and for hot rolled sections?", "answered", ["204-SP-002"], ["250", "300"]),
+    ("CV-204", "What is the output speed of the gear reducer?", "answered", ["204-D-001"], ["122.5"]),
+    ("CV-204", "What is the head shaft made of?", "answered", ["204-M-010"], []),
+    ("CV-204", "What lagging is on the head pulley?", "answered", ["204-M-011"], ["12"]),
+    ("CV-204", "Which inspection steps are hold points?", "answered", ["204-QA-001"], []),
+    ("CV-204", "What vibration limit applies to the no-load run?", "answered", ["204-QA-001"], ["4.5"]),
+    ("CV-204", "What is the lift mass when we replace the head pulley?", "answered", ["204-MN-001"], ["430"]),
+    ("CV-204", "How much weld inspection is required on fillet welds?", "answered", ["204-SP-002"], ["10"]),
+    ("CV-204", "What is the dynamic load rating of the plummer block?", "answered", ["204-V-003"], ["610"]),
+    ("CV-204", "What is the belt speed of the SC-310 feed conveyor?", "missing", [], []),
+    ("CV-204", "What tension does the take-up apply to the belt?", "missing", [], []),
+    ("SC-310", "What is the belt speed of the feed conveyor?", "answered", ["310-SP-001"], ["1.9"]),
+    ("SC-310", "What L10 bearing life is required for the screen?", "missing", [], []),
+    # added after the prompt was last changed, so these six were never used for tuning
+    ("CV-204", "What backfill grout strength do we need before tensioning the anchors?", "answered", ["204-S-001"], ["35"]),
+    ("CV-204", "How big must the chute inspection door be?", "answered", ["204-SP-001"], ["450"]),
+    ("CV-204", "How much axial float does the free side bearing need?", "answered", ["204-SP-001"], ["4"]),
+    ("CV-204", "What is the paint colour of the guards?", "answered", ["204-SP-002"], []),
+    ("CV-204", "What is the motor full load current?", "missing", [], []),
+    ("CV-204", "How long do we keep test records?", "answered", ["204-QA-001"], ["10"]),
+]
+TUNED = 24  # the first 24 were in use while the prompt was written

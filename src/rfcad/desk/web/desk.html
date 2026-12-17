@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ready for CAD desk</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/desk.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js"}}</script></head><body>
+<header><a class="brand" href="/">Ready for CAD</a>
+<label><span>Project</span><select id="project" aria-label="Project"></select></label>
+<label><span>Signed in as</span><select id="user" aria-label="Signed in as"></select></label><div class="sp"></div>
+<a class="b" id="report" title="Check report as a Word file"><svg class="i"><use href="/icons.svg#download-simple"/></svg><span>Report</span></a>
+<a class="b" id="csv" title="Findings for Sheets or Excel"><svg class="i"><use href="/icons.svg#download-simple"/></svg><span>Findings CSV</span></a>
+<button class="b" id="reset" title="Undo everything you did in this demo"><svg class="i"><use href="/icons.svg#arrow-counter-clockwise"/></svg><span>Reset</span></button></header>
+<main><div class="side"><div role="tablist" id="tabs"></div><div class="panel" id="panel" role="tabpanel"></div></div><div id="stage"></div></main>
+<dialog id="signin"><h1>Who is signing in?</h1><p>People only see their own projects. Names, drawings and projects are made up. The demo has no passwords.</p><div class="who" id="who"></div></dialog>
+<script type="module" src="/desk.js"></script></body></html>

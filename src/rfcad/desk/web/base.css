@@ -1,0 +1,12 @@
+@font-face{font-family:'Barlow SC';font-weight:600;font-display:swap;src:url('/fonts/barlow-semi-condensed-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url('/fonts/barlow-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url('/fonts/barlow-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url('/fonts/barlow-latin-600-normal.woff2') format('woff2')}
+/* one radius: 8px. one accent: orange. */
+:root{--bg:#dfe4e9;--up:#eef1f4;--ink:#1b2430;--dim:#465260;--line:#b9c2cc;--acc:#b83f12;--on:#fbfcfd;--r:8px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#161b21;--up:#1f262e;--ink:#e6ebf0;--dim:#a9b4c0;--line:#3a4550;--acc:#f07a45;--on:#161b21}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:var(--r)}
+.i{width:1.2em;height:1.2em;fill:currentColor;flex:none;vertical-align:-.22em}
