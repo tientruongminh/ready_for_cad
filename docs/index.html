@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ready_for_cad: từ đề bài đến bản vẽ hộp giảm tốc</title>
+<meta name="description" content="Gõ đề bài bằng tiếng Việt, nhận bốn bản vẽ DXF và PDF, mô hình 3D STEP và thuyết minh Word của hộp giảm tốc một cấp.">
+<meta property="og:title" content="ready_for_cad">
+<meta property="og:description" content="Từ một câu đề bài đến bản vẽ, mô hình 3D và thuyết minh hộp giảm tốc.">
+<meta property="og:image" content="media/poster.jpg">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="fonts/barlow-semi-condensed-vietnamese-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/hero.webp" as="image">
+<link rel="stylesheet" href="site.css">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.min.js"}}</script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#video">Bỏ qua phần mở đầu</a>
+<header class="nav"><a class="brand" href="#top">ready_for_cad</a>
+<nav aria-label="Trong trang"><a href="#video">Video</a><a href="#thu">Bấm thử</a><a href="#ban-ve">Bản vẽ</a><a href="#gioi-han">Giới hạn</a><a href="#chay">Cách chạy</a></nav></header>
+
+<main id="top">
+<section class="story" id="story" aria-label="Giới thiệu">
+  <div class="track"><div class="stage"><img id="still" src="media/hero.webp" width="1600" height="1000" alt="Mô hình 3D hộp giảm tốc do ready_for_cad dựng từ đề bài mẫu" fetchpriority="high"><canvas id="gl" aria-hidden="true"></canvas></div></div>
+  <div class="beat hero">
+    <h1><span>Đề bài vào,</span> <span>hộp giảm tốc ra.</span></h1>
+    <p>Gõ một câu tiếng Việt. Khoảng nửa phút sau có bản vẽ, mô hình 3D và thuyết minh.</p>
+    <div class="cta"><a class="btn" href="#video">Xem video</a><a class="btn line" href="https://github.com/tientruongminh/ready_for_cad">Mã trên GitHub</a></div>
+  </div>
+  <div class="beat"><div>
+    <h2>43 khối, không khối nào đè nhau.</h2>
+    <p>Thân, nắp, bu lông, ổ lăn và phớt đều được dựng thật. Máy dò từng cặp khối trước khi giao file STEP.</p></div>
+  </div>
+  <div class="beat"><div>
+    <h2>Bánh răng ăn khớp đúng tỉ số 4.</h2>
+    <p>Bánh nhỏ 20 răng, bánh lớn 80 răng, mô đun 2,5. Trục ra quay 362,5 vòng/phút với mô men 144,9 N·m.</p></div>
+  </div>
+  <div class="beat"><div>
+    <h2>Ổ lăn chọn theo tuổi thọ.</h2>
+    <p>Đề cần 20.000 giờ. Công thức cho ổ 6305 ở trục vào 38.786 giờ, ổ 6208 ở trục ra 99.714 giờ.</p></div>
+  </div>
+</section>
+
+<section class="film" id="video">
+  <h2>Một lượt dùng, từ đầu đến cuối</h2>
+  <p>Quay trên sản phẩm đang chạy. Đoạn chờ máy tính được tua nhanh.</p>
+  <video controls playsinline preload="none" poster="media/poster.jpg" width="1920" height="1080"><source src="media/intro.mp4" type="video/mp4">Trình duyệt không phát được video. <a href="media/intro.mp4">Tải file MP4</a>.</video>
+</section>
+
+<section class="try" id="thu">
+  <div class="sheet" id="sheet" role="group" aria-label="Bản vẽ trục ra, bấm vào từng đoạn trục"><img src="sample/truc-ra.webp" width="1800" height="1273" alt="Bản vẽ trục ra" loading="lazy"></div>
+  <div class="panel">
+    <h2>Bấm vào bản vẽ, thấy cách tính</h2>
+    <p>Đây là bản vẽ trục ra thật. Chọn một đoạn trục hoặc một kích thước.</p>
+    <div class="chips" id="chips"></div>
+    <div id="facts" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="sheets" id="ban-ve">
+  <h2>Bốn bản vẽ, mở được trong CAD</h2>
+  <p>Cả bốn tờ lấy số từ cùng một hồ sơ tính. Bấm vào tờ để mở PDF.</p>
+  <div class="rail" tabindex="0" role="group" aria-label="Bốn tờ bản vẽ, cuộn ngang">
+    <figure><a href="sample/lap.pdf"><img src="sample/lap.webp" width="1800" height="1272" loading="lazy" alt="Bản vẽ lắp: ba hình chiếu, 21 mục trong bảng kê"></a><figcaption>Bản vẽ lắp <a href="sample/lap.dxf" download>Tải DXF</a></figcaption></figure>
+    <figure><a href="sample/truc-ra.pdf"><img src="sample/truc-ra.webp" width="1800" height="1273" loading="lazy" alt="Bản vẽ chi tiết trục ra"></a><figcaption>Trục ra <a href="sample/truc-ra.dxf" download>Tải DXF</a></figcaption></figure>
+    <figure><a href="sample/truc-vao.pdf"><img src="sample/truc-vao.webp" width="1800" height="1273" loading="lazy" alt="Bản vẽ chi tiết trục vào liền bánh răng nhỏ"></a><figcaption>Trục vào <a href="sample/truc-vao.dxf" download>Tải DXF</a></figcaption></figure>
+    <figure><a href="sample/banh-rang.pdf"><img src="sample/banh-rang.webp" width="1800" height="1273" loading="lazy" alt="Bản vẽ chi tiết bánh răng lớn"></a><figcaption>Bánh răng lớn <a href="sample/banh-rang.dxf" download>Tải DXF</a></figcaption></figure>
+  </div>
+  <p class="more">Kèm theo: <a href="sample/hop-giam-toc.step" download>mô hình 3D STEP</a> và <a href="sample/thuyet-minh.docx" download>thuyết minh Word</a>.</p>
+</section>
+
+<section class="chat">
+  <p class="said">“đổi công suất sang 7,5 kW”</p>
+  <div class="change" id="change" role="img" aria-label="Hình chiếu đứng của hộp trước và sau khi sửa, cùng tỉ lệ"></div>
+  <div class="after">
+    <h2>Nhắn một câu, cả bộ tính lại</h2>
+    <p>AI chỉ đọc lời nhắn. Công thức cố định tính lại mọi số, bản cũ vẫn giữ nguyên.</p>
+    <p class="key"><span class="k old"></span>Bản 1: 5,5 kW <span class="k new"></span>Bản 2: 7,5 kW</p>
+  </div>
+  <dl>
+    <div><dt>Khoảng cách trục</dt><dd>125 <i>sang</i> 140 mm</dd></div>
+    <div><dt>Số răng</dt><dd>20/80 <i>sang</i> 22/90</dd></div>
+    <div><dt>Ổ lăn trục ra</dt><dd>6208 <i>sang</i> 6209</dd></div>
+    <div><dt>Bánh răng lớn</dt><dd>6,43 <i>sang</i> 8,59 kg</dd></div>
+  </dl>
+</section>
+
+<section class="limits" id="gioi-han">
+  <h2>Cần kỹ sư kiểm trước khi chế tạo</h2>
+  <div class="grid">
+    <div class="big"><b>44</b><p>mục đối chiếu đều đạt khi mở lại file mẫu: số trên bản vẽ, trong Word và trong mô hình 3D khớp hồ sơ tính. Khớp file chưa có nghĩa là thiết kế đúng.</p></div>
+    <div><h3>Làm được</h3><p>Hộp một cấp, bánh răng trụ răng thẳng. Công suất 0,5-30 kW, động cơ 500-3000 vòng/phút, tỉ số truyền 2-6.</p></div>
+    <div><h3>Chưa tính</h3><p>Độ bền của vỏ hộp, nắp ổ và bu lông; nhiệt và bôi trơn. Vỏ hộp chưa có bản vẽ chi tiết. Chưa xuất DWG.</p></div>
+    <div class="span"><h3>Chưa đối chiếu</h3><p>Bảng tra và hệ số chưa so với tiêu chuẩn, catalogue. Trị số giả định được đánh dấu ngay trong bảng. Đề mẫu trên trang là đề tự đặt.</p></div>
+  </div>
+</section>
+
+<section class="run" id="chay">
+  <h2>Chạy trên máy của bạn</h2>
+  <p>Cần <a href="https://docs.astral.sh/uv/">uv</a> và Claude CLI đã đăng nhập. File thiết kế nằm trên máy, chỉ lời đề và tin nhắn kèm số liệu thiết kế gửi tới Claude.</p>
+  <pre tabindex="0"><code>git clone https://github.com/tientruongminh/ready_for_cad
+cd ready_for_cad
+uv sync
+uv run rfcad web</code></pre>
+  <a class="btn" href="https://github.com/tientruongminh/ready_for_cad">Mã trên GitHub</a>
+</section>
+</main>
+<footer><span>ready_for_cad</span><span>Phông <a href="fonts/OFL.txt">Barlow</a>, 3D bằng <a href="three/LICENSE">three.js</a></span></footer>
+</body>
+</html>

@@ -13,6 +13,10 @@ uv run rfcad web                                 # http://127.0.0.1:8765
 uv run pytest
 ```
 
+## Trang giới thiệu
+
+Trang tĩnh và video nằm trong `docs/`. Xem tại máy: `python3 -m http.server -d docs 8000`. Bản vẽ, mô hình và số liệu trên trang lấy từ một lượt chạy thật (`scripts/site_model.py`, `scripts/site_data.py`).
+
 ## Cách hoạt động
 
 | File | Việc |
