@@ -1,0 +1,3 @@
+Thiết kế hộp giảm tốc một cấp bánh răng trụ răng thẳng dẫn động băng tải.
+Công suất trên trục ra 5,5 kW, động cơ quay 1450 vòng/phút, tỉ số truyền 4.
+Làm việc một chiều, tải trọng tĩnh, tuổi thọ 20000 giờ.

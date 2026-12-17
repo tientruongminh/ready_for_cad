@@ -1,0 +1,101 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>ready_for_cad</title>
+<style>
+:root{color-scheme:light;--ink:#1b2430;--line:#c9cfd8;--blue:#17508f}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:#f4f5f7}
+main{max-width:1500px;margin:auto;padding:24px 20px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}p{margin:0 0 12px;max-width:70ch}
+textarea{width:100%;padding:10px 12px;font:inherit;border:1px solid #8f99a8;border-radius:6px;resize:vertical}
+#b{min-height:96px}
+button{font:inherit;font-weight:600;padding:9px 18px;border:0;border-radius:6px;background:var(--blue);color:#fff;cursor:pointer}
+button:disabled{background:#8290a3;cursor:default}
+button.q{font-weight:400;background:#fff;color:var(--ink);border:1px solid var(--line);padding:5px 11px;font-size:14px}
+button.q[aria-pressed=true]{background:#e3edf8;border-color:var(--blue);color:#0d3a6b}
+:focus-visible{outline:3px solid #f0a202;outline-offset:1px}
+#state{margin:10px 0;min-height:24px}.bad{color:#a4161a;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.bar>span{font-size:14px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+#view{background:#fff;border:1px solid var(--line);aspect-ratio:420/297;overflow:hidden;touch-action:none;cursor:grab}
+#view svg{width:100%;height:100%;display:block}
+.l{fill:none;stroke:#14171c;stroke-linecap:round;stroke-linejoin:round}.f{fill:#14171c}.h{fill:transparent}
+#view g[data-part]{cursor:pointer}
+.hot .l{stroke:#2f7ccb}.hot .f{fill:#2f7ccb}.on .l{stroke:#c2410c}.on .f{fill:#c2410c}.on>.h:only-child{fill:#f9731626}
+aside{display:flex;flex-direction:column;gap:20px}
+#log{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:#dbe8f6;border-radius:8px;padding:7px 12px;max-width:90%}.ai{max-width:100%}.ai.bad{font-weight:400}
+.warn{background:#fff1c9;padding:4px 8px;display:block;margin-top:6px;font-size:14px}
+nav{display:flex;gap:16px;flex-wrap:wrap}a{color:var(--blue)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}td,th{text-align:left;padding:6px 9px;border-bottom:1px solid #dfe3e9;vertical-align:top}
+mark{background:#ffe9ad;padding:0 4px}details{margin-top:18px}summary{cursor:pointer;font-weight:600;font-size:17px;margin-bottom:8px}
+@media(max-width:980px){.work{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main><h1>Trục ra hộp giảm tốc một cấp</h1>
+<p>Nhập đề bài có công suất trục ra, số vòng quay động cơ, tỉ số truyền và tuổi thọ. Sau đó bấm vào bản vẽ để xem cách tính, hoặc nhắn để sửa thiết kế.</p>
+<form id="new"><label for="b">Đề bài</label><textarea id="b" required>Thiết kế hộp giảm tốc một cấp bánh răng trụ răng thẳng. Công suất trên trục ra 5,5 kW, động cơ quay 1450 vòng/phút, tỉ số truyền 4, làm việc 20000 giờ, tải trọng êm.</textarea>
+<button>Thiết kế</button></form><div id="state" role="status"></div>
+<section id="r" hidden>
+<div class="bar" id="vers" aria-label="Các phiên bản"></div>
+<div class="work"><div>
+<div id="view"></div>
+<div class="bar" style="margin-top:8px"><button class="q" id="in" type="button">Phóng to</button><button class="q" id="outz" type="button">Thu nhỏ</button><button class="q" id="fit" type="button">Vừa khung</button></div>
+<div class="bar" id="parts" aria-label="Chọn chi tiết"></div>
+<nav id="f"></nav>
+<details><summary>Đối chiếu file</summary><div class="wrap"><table id="fc"></table></div></details>
+<details><summary>Kiểm bền</summary><div class="wrap"><table id="c"></table></div></details>
+<details><summary>Tất cả bước tính</summary><div class="wrap"><table id="v"></table></div></details>
+</div><aside>
+<section><h2>Sửa hoặc hỏi về thiết kế</h2><div id="log" role="log"></div>
+<form id="chat"><label for="m" id="ml">Tin nhắn</label><textarea id="m" rows="2" required placeholder="Ví dụ: đổi công suất sang 7,5 kW"></textarea><button>Gửi</button></form></section>
+<section><h2 id="pn">Chi tiết đang chọn</h2><p id="ph">Bấm vào một đoạn trục, rãnh then hoặc kích thước trên bản vẽ.</p><div class="wrap"><table id="pi"></table></div></section>
+</aside></div></section></main>
+<script>
+const $=i=>document.getElementById(i),n=x=>typeof x=='number'?x.toLocaleString('vi',{maximumFractionDigits:Math.abs(x)>=1000?0:Math.abs(x)>=1?2:3,useGrouping:false}):x
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const rows=(t,head,data)=>{t.replaceChildren();for(const[r,tag]of[[head,'th'],...data.map(d=>[d,'td'])]){const tr=t.insertRow();for(const c of r){const e=el(tag);if(c&&c.assumed)e.append(el('mark','','giả định'),' '+c.text);else e.textContent=c;tr.append(e)}}}
+const val=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.assumed?{assumed:1,text:x.how}:x.how],chk=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.sense+' '+(n(x.limit)+' '+x.unit).trim(),x.ok?'Đạt':'Không đạt']
+let vs=[],cur=-1,part=null,hist=[],box,busy=false
+const post=async(u,b)=>{const q=await fetch(u,{method:'POST',body:b}),d=await q.json();if(!q.ok)throw Error(d.error);return d}
+const lock=b=>{busy=b;for(const x of document.querySelectorAll('form button,#vers button'))x.disabled=b}
+
+async function show(i){const{id,record:r}=vs[i],u='/files/'+id+'/',q=await fetch(u+'truc-ra.svg');if(!q.ok)throw Error('không tải được bản vẽ');const svg=await q.text()
+cur=i;$('view').innerHTML=svg;box=box||[0,0,420,297];zoom()
+$('vers').replaceChildren(el('span','','Phiên bản:'),...vs.map((v,k)=>{const b=el('button','q',String(k+1));b.type='button';b.setAttribute('aria-pressed',k==i);b.onclick=()=>show(k).catch(e=>say(0,e.message));return b}))
+const bad=r.file_checks.filter(x=>!x.ok).length;$('state').className=bad?'bad':'';$('state').textContent=bad?bad+' mục đối chiếu không đạt. Không dùng bộ file này.':'Phiên bản '+(i+1)+': mọi mục đối chiếu đều đạt.'
+$('f').replaceChildren(...[['truc-ra.pdf','Bản vẽ PDF'],['truc-ra.dxf','Bản vẽ DXF'],['thuyet-minh.docx','Thuyết minh Word'],['record.json','Hồ sơ tính JSON']].map(([f,t])=>{const a=el('a','',t);a.href=u+f;a.download=f;return a}))
+rows($('fc'),['Mục','Kết quả','Chi tiết'],r.file_checks.map(x=>[x.name,x.ok?'Đạt':'Không đạt',x.detail]))
+rows($('c'),['Mục','Tính được','Giới hạn','Kết quả'],r.checks.map(chk));rows($('v'),['Đại lượng','Giá trị','Cách tính, nguồn'],Object.values(r.values).map(val))
+$('parts').replaceChildren(...Object.entries(r.parts).filter(([k])=>k!='sheet').map(([k,p])=>{const b=el('button','q',p.name);b.type='button';b.dataset.p=k;b.onclick=()=>pick(part==k?null:k);return b}))
+$('r').hidden=false;pick(part)}
+
+function pick(p){part=p;const r=vs[cur].record;mark('on',p);for(const b of $('parts').children)b.setAttribute('aria-pressed',b.dataset.p==p)
+$('ph').hidden=!!p;$('pi').replaceChildren();$('pn').textContent=p?r.parts[p].name:'Chi tiết đang chọn';$('ml').textContent=p?'Tin nhắn về: '+r.parts[p].name:'Tin nhắn';if(!p)return
+const s=r.shaft.steps.find(x=>x.role==p),k=r.shaft.keys.find(x=>'key_'+x.tag==p),d=[],mm=x=>n(x)+' mm'
+if(s){d.push(['Đường kính','Ø'+s.d+(s.tol?s.tol.fit:''),s.tol?'sai lệch +'+n(s.tol.dev[0])+' / +'+n(s.tol.dev[1]):'không ghi dung sai'],['Chiều dài',mm(s.l),'kết cấu'])
+if(p.startsWith('bearing'))d.push(['Ổ lăn',r.bearing.name,`d ${r.bearing.d}, D ${r.bearing.D}, B ${r.bearing.B} mm, C ${n(r.bearing.C_kN)} kN`])}
+if(k)d.push(['Then b×h×l',`${k.b}×${k.h}×${k.l}`,'tra theo đường kính Ø'+k.d],['Chiều sâu rãnh t1',mm(k.t1),'tra bảng'])
+if(p=='shaft')d.push(['Chiều dài',mm(r.shaft.length),'tổng các đoạn'],['Khối lượng',n(r.shaft.mass_kg)+' kg','thể tích × 7,85'],['Vật liệu',r.shaft.material,''])
+const P=r.parts[p];d.push(...P.values.map(x=>val(r.values[x])),...r.checks.filter(x=>P.checks.includes(x.name)).map(chk).map(x=>[x[0],x[1],'cần '+x[2]+': '+x[3].toLowerCase()]))
+if(d.length)rows($('pi'),['Đại lượng','Giá trị','Cách tính, nguồn'],d)}
+const mark=(c,p)=>{for(const g of $('view').querySelectorAll('g[data-part]'))g.classList.toggle(c,!!p&&g.dataset.part==p)}
+
+// pan and zoom by viewBox; a press that does not move is a click
+const V=$('view'),zoom=()=>{const s=V.querySelector('svg');if(s)s.setAttribute('viewBox',box.join(' '))}
+const scale=(k,fx=.5,fy=.5)=>{const w=Math.min(840,Math.max(20,box[2]*k)),h=w*297/420;box=[box[0]+(box[2]-w)*fx,box[1]+(box[3]-h)*fy,w,h];zoom()}
+$('in').onclick=()=>scale(1/1.4);$('outz').onclick=()=>scale(1.4);$('fit').onclick=()=>{box=[0,0,420,297];zoom()}
+V.addEventListener('wheel',e=>{e.preventDefault();const r=V.getBoundingClientRect();scale(Math.exp(e.deltaY*.0015),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false})
+let drag=null;const at=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('g[data-part]')?.dataset.part
+V.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,b:[...box],m:false};V.setPointerCapture(e.pointerId)}
+V.onpointermove=e=>{if(!drag)return mark('hot',at(e));const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.m=true;if(drag.m){const k=box[2]/V.clientWidth;box=[drag.b[0]-dx*k,drag.b[1]-dy*k,box[2],box[3]];zoom()}}
+V.onpointerup=e=>{const d=drag;drag=null;if(d&&!d.m)pick(at(e)||null)};V.onpointercancel=()=>drag=null;V.onpointerleave=()=>mark('hot',null)
+
+const say=(me,t)=>{const d=el('div',me?'me':'ai',t);$('log').append(d);d.scrollIntoView({block:'nearest'});return d}
+$('new').onsubmit=async e=>{e.preventDefault();if(busy)return;lock(true);$('r').hidden=true;$('state').className='';$('state').textContent='Đang đọc đề, tính và vẽ…'
+try{const d=await post('/run',$('b').value);vs=[d];part=null;hist=[];box=null;$('log').replaceChildren();await show(0)}catch(x){$('state').className='bad';$('state').textContent='Dừng: '+x.message}lock(false)}
+$('chat').onsubmit=async e=>{e.preventDefault();const t=$('m').value.trim();if(busy||!t)return;lock(true);say(1,t);const w=say(0,'Đang xử lý…');let a
+try{const d=await post('/chat',JSON.stringify({id:vs[cur].id,message:t,part,history:hist}));$('m').value=''
+if(d.record){const from=cur+1;vs.push(d);await show(vs.length-1);const c=d.record.log.at(-1).changes;w.textContent=`Đã tạo phiên bản ${vs.length} từ phiên bản ${from}.`;const tb=el('table');rows(tb,['Thay đổi','Trước','Sau'],c);const wr=el('div','wrap');wr.append(tb);w.append(wr);if(d.record.file_checks.some(x=>!x.ok))w.append(el('span','warn','Bản vẽ phiên bản này có lỗi khi đối chiếu. Không dùng bộ file này.'));a='Đã sửa: '+c.map(x=>`${x[0]} ${x[1]} → ${x[2]}`).join('; ')}
+else{w.textContent=a=d.reply;if(d.unverified.length)w.append(el('span','warn','Số không có trong hồ sơ tính, cần kiểm lại: '+d.unverified.join('; ')))}}
+catch(x){a='Không sửa: '+x.message;w.textContent=a+(vs.length?'. Thiết kế hiện tại giữ nguyên.':'');w.classList.add('bad')}
+hist.push({role:'user',text:t.slice(0,600)},{role:'assistant',text:a.slice(0,600)});hist=hist.slice(-8);w.scrollIntoView({block:'nearest'});lock(false)}
+$('m').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('chat').requestSubmit()}}
+</script></html>

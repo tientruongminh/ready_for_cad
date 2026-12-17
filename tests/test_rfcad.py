@@ -1,0 +1,178 @@
+import json
+import math
+
+import ezdxf
+import pytest
+from docx import Document
+
+from rfcad import brief, chat, llm
+from rfcad.calc import DesignError, design
+from rfcad.cli import build, run
+from rfcad.sheet import APP, PART
+from rfcad.verify import check_files
+
+DE01 = {"p_out_kw": 5.5, "n_in_rpm": 1450, "ratio": 4, "life_h": 20000}
+
+
+def failed(rec, d):
+    return [c["name"] for c in check_files(rec, d / "truc-ra.dxf", d / "thuyet-minh.docx") if not c["ok"]]
+
+
+def claude_says(monkeypatch, answer):
+    class P:
+        returncode, stdout, stderr = 0, json.dumps({"is_error": False, "structured_output": answer}), ""
+    monkeypatch.setattr(llm.subprocess, "run", lambda *a, **k: P)
+
+
+def edit(monkeypatch, rec, set_=(), reset=(), action="change", reply=""):
+    claude_says(monkeypatch, {"action": action, "set": dict(set_), "reset": list(reset), "reply": reply})
+    return chat.respond(rec, "yêu cầu")
+
+
+@pytest.fixture
+def made(tmp_path):
+    rec = run(json.dumps(DE01), tmp_path)
+    assert failed(rec, tmp_path) == []
+    return rec, tmp_path
+
+
+def test_torque_matches_power():
+    rec = design(DE01)
+    t2 = next(v["value"] for v in rec["values"].values() if v["unit"] == "N·mm" and abs(v["value"] - 5500 / (2 * math.pi * 362.5 / 60) * 1000) < 100)
+    assert t2 == pytest.approx(144_890, rel=1e-3)
+
+
+@pytest.mark.parametrize("bad", [{"ratio": 9}, {"p_out_kw": None}, {"n_in_rpm": 10}])
+def test_out_of_range_is_refused(bad):
+    with pytest.raises(DesignError):
+        design(DE01 | bad)
+
+
+@pytest.mark.parametrize("p,n,u", [(0.5, 2900, 2), (1.5, 720, 6), (15, 1450, 3.15), (30, 2900, 4)])
+def test_other_sizes(tmp_path, p, n, u):
+    rec = run(json.dumps({"p_out_kw": p, "n_in_rpm": n, "ratio": u, "life_h": 20000}), tmp_path)
+    assert failed(rec, tmp_path) == []
+
+
+def test_typed_over_dimension_is_caught(made):
+    rec, d = made
+    doc = ezdxf.readfile(d / "truc-ra.dxf")
+    dim = next(e for e in doc.modelspace().query("DIMENSION") if abs(e.get_measurement() - 55) < 1e-6)
+    next(e for e in doc.blocks.get(dim.dxf.geometry) if e.dxftype() == "MTEXT").text = "%%c56"
+    doc.saveas(d / "truc-ra.dxf")
+    assert "Số ghi trên kích thước khớp hình vẽ" in failed(rec, d)
+
+
+def test_moved_outline_is_caught(made):
+    rec, d = made
+    doc = ezdxf.readfile(d / "truc-ra.dxf")
+    o = next(e for e in doc.modelspace().query("LWPOLYLINE") if e.dxf.layer == PART and not e.closed)
+    pts = o.get_points("xyb")
+    o.set_points([(x, y + 1 if i in (4, 5) else y, b) for i, (x, y, b) in enumerate(pts)], format="xyb")
+    doc.saveas(d / "truc-ra.dxf")
+    assert "Biên dạng trục khớp hồ sơ thiết kế" in failed(rec, d)
+
+
+def test_deleted_dimension_is_caught(made):
+    rec, d = made
+    doc = ezdxf.readfile(d / "truc-ra.dxf")
+    m = doc.modelspace()
+    m.delete_entity(m.query("DIMENSION").first)
+    doc.saveas(d / "truc-ra.dxf")
+    assert "Bộ kích thước khớp hồ sơ thiết kế" in failed(rec, d)
+
+
+def test_overlapping_text_is_caught(made):
+    rec, d = made
+    doc = ezdxf.readfile(d / "truc-ra.dxf")
+    t = doc.modelspace().query("TEXT").first
+    doc.modelspace().add_entity(t.copy())
+    doc.saveas(d / "truc-ra.dxf")
+    assert "Chữ không đè nhau" in failed(rec, d)
+
+
+def test_edited_report_is_caught(made):
+    rec, d = made
+    doc = Document(d / "thuyet-minh.docx")
+    next(t for t in doc.tables if t.cell(0, 0).text == "Đoạn trục").cell(1, 1).text = "Ø41k6"
+    doc.save(d / "thuyet-minh.docx")
+    assert "Bảng kết cấu trục trong thuyết minh khớp hồ sơ" in failed(rec, d)
+
+
+@pytest.mark.parametrize("answer,msg", [
+    ({"p_out_kw": 5.5, "n_in_rpm": 1450, "ratio": 4, "life_h": None}, "tuổi thọ"),
+    (DE01 | {"other_type": "hộp giảm tốc trục vít"}, "trục vít"),
+])
+def test_brief_gaps_are_refused(monkeypatch, answer, msg):
+    claude_says(monkeypatch, answer)
+    with pytest.raises(DesignError, match=msg):
+        brief.read("x")
+
+
+def test_lost_zero_in_report_is_caught(made):
+    rec, d = made
+    doc = Document(d / "thuyet-minh.docx")
+    cell = next(r.cells[1] for t in doc.tables for r in t.rows if r.cells[0].text == "Mô men uốn tại bánh răng")
+    assert cell.text == "64750 N·mm"
+    cell.text = "6475 N·mm"
+    doc.save(d / "thuyet-minh.docx")
+    assert "Bảng tính trong thuyết minh khớp hồ sơ" in failed(rec, d)
+
+
+def test_swapped_part_name_is_caught(made):
+    rec, d = made
+    doc = ezdxf.readfile(d / "truc-ra.dxf")
+    dim = next(e for e in doc.modelspace().query("DIMENSION") if abs(e.get_measurement() - 55) < 1e-6)
+    dim.set_xdata(APP, [(1000, "gear")])
+    doc.saveas(d / "truc-ra.dxf")
+    assert "Bộ kích thước khớp hồ sơ thiết kế" in failed(rec, d)
+
+
+def test_untagged_line_is_caught(made):
+    rec, d = made
+    doc = ezdxf.readfile(d / "truc-ra.dxf")
+    doc.modelspace().add_line((100, 100), (110, 100))
+    doc.saveas(d / "truc-ra.dxf")
+    assert failed(rec, d) == ["Mọi nét đều gắn với một chi tiết"]
+
+
+def test_svg_covers_every_part(made):
+    rec, d = made
+    svg = (d / "truc-ra.svg").read_text()
+    assert {p for p in rec["parts"] if f'data-part="{p}"' in svg} == set(rec["parts"])
+    assert 'data-part=""' not in svg
+
+
+def test_chat_change_rebuilds_files(made, monkeypatch):
+    rec, d = made
+    new, _, _ = edit(monkeypatch, rec, {"d_coupling": 40, "p_out_kw": None})
+    assert new["shaft"]["steps"][4]["d"] == 40 and rec["shaft"]["steps"][4]["d"] == 35
+    assert any(c[0] == "Đoạn lắp khớp nối" for c in new["log"][0]["changes"])
+    build(new, d / "v2")
+    assert failed(new, d / "v2") == []
+    back, _, _ = edit(monkeypatch, new, reset=["d_coupling"])
+    assert back["shaft"] == rec["shaft"] and len(back["log"]) == 2
+
+
+@pytest.mark.parametrize("pin,msg", [({"d_coupling": 22}, "mỏi tại khớp nối"), ({"d_coupling": 33}, "dãy"), ({"aw": 80}, "khoảng cách trục 80"), ({"aw": 100}, "tiếp xúc"),
+                                     ({"bearing": "6205"}, "vai trục|ổ"), ({"d_coupling": 40, "d_gear": 45}, "lớn hơn ngõng ổ")])
+def test_unsafe_choice_is_refused(made, monkeypatch, pin, msg):
+    with pytest.raises(DesignError, match=msg):
+        edit(monkeypatch, made[0], pin)
+
+
+def test_answer_changes_nothing_and_flags_unknown_numbers(made, monkeypatch):
+    new, _, odd = edit(monkeypatch, made[0], action="answer", reply="Ø35 vì cần 33,09 mm; hệ số 7,95; mô men 144,9 N·m; ổ 6208; độ võng 0,037 mm, tải 8123 N.")
+    assert new is None and odd == ["0,037", "8123"]
+
+
+def test_svg_keeps_accents_separate():
+    from types import SimpleNamespace
+
+    from ezdxf.fonts import fonts
+
+    from rfcad.viewer import Svg
+    b = Svg()
+    b.entity_stack.append((SimpleNamespace(dxftype=lambda: "TEXT"), None))
+    b.draw_filled_paths([fonts.make_font("LiberationSans-Regular.ttf", 5).text_path("ế")], None)
+    assert b.out[-1].count("M") == 4  # body, its counter, circumflex, acute
