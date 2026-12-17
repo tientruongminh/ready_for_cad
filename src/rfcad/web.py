@@ -8,12 +8,16 @@ from pathlib import Path
 from .calc import DesignError
 from .chat import respond
 from .cli import build, run
+from .verify import GLB, REPORT, SHEETS, STEP
 
 OUT = Path("out/web")
-TYPES = {"truc-ra.dxf": "application/dxf", "truc-ra.pdf": "application/pdf", "truc-ra.png": "image/png", "truc-ra.svg": "image/svg+xml",
-         "record.json": "application/json",
-         "thuyet-minh.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
-PAGE = (Path(__file__).parent / "page.html").read_bytes()
+KIND = {"dxf": "application/dxf", "pdf": "application/pdf", "png": "image/png", "svg": "image/svg+xml"}
+TYPES = {f"{s}.{e}": k for s in SHEETS for e, k in KIND.items()} | {
+    STEP: "model/step", GLB: "model/gltf-binary", "record.json": "application/json",
+    REPORT: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+HERE = Path(__file__).parent
+PAGE = (HERE / "page.html").read_bytes()
+THREE = {f"/three/{f}": (HERE / "vendor/three" / f).read_bytes() for f in ("build/three.module.min.js", "loaders/GLTFLoader.js", "controls/OrbitControls.js", "utils/BufferGeometryUtils.js")}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -37,6 +41,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {"error": "chỉ dùng trên máy này"})
         if self.path == "/":
             return self.send(200, PAGE, "text/html")
+        if self.path in THREE:
+            return self.send(200, THREE[self.path], "text/javascript")
         m = re.fullmatch(r"/files/([0-9a-f]{32})/([a-z.-]+)", self.path)
         f = m and m[2] in TYPES and OUT / m[1] / m[2]
         if not f or not f.is_file():

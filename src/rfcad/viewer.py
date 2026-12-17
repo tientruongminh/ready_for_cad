@@ -8,13 +8,11 @@ from ezdxf.npshapes import single_paths
 from .sheet import PART
 from .verify import part_of
 
-W, H = 420, 297
-
 
 class Svg(Backend):
-    def __init__(self):
+    def __init__(self, height):
         super().__init__()
-        self.out = []
+        self.out, self.h = [], height
 
     def enter_entity(self, e, p):
         if not self.entity_stack:
@@ -30,13 +28,13 @@ class Svg(Backend):
         self.out.append(f'<path class="l" d="{d}" stroke-width="{p.lineweight:.2f}"/>')
 
     def draw_line(self, a, b, p):
-        self.stroke(_poly([a, b]), p)
+        self.stroke(self.poly([a, b]), p)
 
     def draw_solid_lines(self, lines, p):
-        self.stroke("".join(_poly(x) for x in lines), p)
+        self.stroke("".join(self.poly(x) for x in lines), p)
 
     def draw_path(self, path, p):
-        self.stroke(_poly(path.flattening(0.02)), p)
+        self.stroke(self.poly(path.flattening(0.02)), p)
 
     def draw_filled_paths(self, paths, p):
         rings = [list(x.flattening(0.02)) for x in single_paths(paths)]  # an accented letter is several outlines
@@ -45,11 +43,11 @@ class Svg(Backend):
             return
         if self.current_entity.dxftype() in ("TEXT", "MTEXT"):  # letters are too thin to click
             xs, ys = zip(*((v.x, v.y) for r in rings for v in r))
-            self.out.append(_rect(min(xs) - .5, min(ys) - .5, max(xs) + .5, max(ys) + .5))
-        self.out.append(f'<path class="f" d="{"".join(_poly(r) + "Z" for r in rings)}"/>')
+            self.out.append(self.rect(min(xs) - .5, min(ys) - .5, max(xs) + .5, max(ys) + .5))
+        self.out.append(f'<path class="f" d="{"".join(self.poly(r) + "Z" for r in rings)}"/>')
 
     def draw_filled_polygon(self, points, p):
-        self.out.append(f'<path class="f" d="{_poly(points.vertices())}Z"/>')
+        self.out.append(f'<path class="f" d="{self.poly(points.vertices())}Z"/>')
 
     def draw_point(self, pos, p):
         pass
@@ -63,19 +61,18 @@ class Svg(Backend):
     def clear(self):
         self.out.clear()
 
+    def poly(self, pts):
+        return "M" + "L".join(f"{v.x:.2f} {self.h - v.y:.2f}" for v in pts)
 
-def _poly(pts):
-    return "M" + "L".join(f"{v.x:.2f} {H - v.y:.2f}" for v in pts)
-
-
-def _rect(x0, y0, x1, y1):
-    return f'<rect class="h" x="{x0:.2f}" y="{H - y1:.2f}" width="{x1 - x0:.2f}" height="{y1 - y0:.2f}"/>'
+    def rect(self, x0, y0, x1, y1):
+        return f'<rect class="h" x="{x0:.2f}" y="{self.h - y1:.2f}" width="{x1 - x0:.2f}" height="{y1 - y0:.2f}"/>'
 
 
 def to_svg(dxf):
     doc, _ = recover.readfile(dxf)
     doc.styles.get("CHU").dxf.font = "LiberationSans-Regular.ttf"
-    m, b = doc.modelspace(), Svg()
+    (w, h), m = doc.header["$LIMMAX"][:2], doc.modelspace()
+    b = Svg(h)
     Frontend(RenderContext(doc), b, config=Configuration(color_policy=ColorPolicy.BLACK)).draw_layout(m)
     # clickable areas under the lines: whole steps first, closed shapes (keyways, sections) above them
     shapes = [e for e in m.query("LWPOLYLINE") if e.dxf.layer == PART]
@@ -87,5 +84,5 @@ def to_svg(dxf):
     areas = []
     for part, es in hits:
         x = bbox.extents(es)
-        areas.append(f'<g data-part="{part}">{_rect(x.extmin.x, x.extmin.y, x.extmax.x, x.extmax.y)}</g>')
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">{"".join(areas + b.out)}</svg>'
+        areas.append(f'<g data-part="{part}">{b.rect(x.extmin.x, x.extmin.y, x.extmax.x, x.extmax.y)}</g>')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}">{"".join(areas + b.out)}</svg>'

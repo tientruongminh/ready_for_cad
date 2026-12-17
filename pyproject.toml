@@ -3,7 +3,11 @@ name = "ready-for-cad"
 version = "0.1.0"
 description = "Mechanical design brief to checked DXF drawing and calculation report"
 requires-python = ">=3.12"
-dependencies = ["ezdxf[draw]>=1.4,<2", "python-docx>=1.1,<2"]
+dependencies = [
+    "cadquery>=2.8.0",
+    "ezdxf[draw]>=1.4,<2",
+    "python-docx>=1.1,<2",
+]
 
 [project.scripts]
 rfcad = "rfcad.cli:main"

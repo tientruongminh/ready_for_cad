@@ -1,6 +1,6 @@
 # ready_for_cad
 
-Đề bài bằng lời → tính toán → bản vẽ chi tiết trục ra (DXF, PDF) và thuyết minh (Word) → mở lại file để đối chiếu.
+Đề bài bằng lời → tính toán → bốn bản vẽ (DXF, PDF), mô hình 3D (STEP) và thuyết minh (Word) → mở lại file để đối chiếu.
 
 Phạm vi: hộp giảm tốc một cấp bánh răng trụ răng thẳng, 0,5–30 kW, 500–3000 vòng/phút, tỉ số truyền 2–6.
 
@@ -21,21 +21,26 @@ uv run pytest
 | `chat.py` | Claude đổi lời nhắn thành đầu vào mới, hoặc giải thích số đã tính. Mọi thay đổi đều chạy lại `calc.py`; số lạ trong câu trả lời bị đánh dấu |
 | `llm.py` | Gọi Claude CLI, không công cụ, kết quả theo khuôn JSON |
 | `calc.py`, `tables.py` | Tính bằng công thức cố định; mỗi trị số kèm cách tính và cờ "giả định" |
-| `sheet.py`, `render.py` | Vẽ A3 từ hồ sơ tính |
+| `body.py` | Trục vào, bánh răng lớn, vỏ hộp, bảng kê chi tiết |
+| `sheet.py`, `wheel.py`, `assembly.py`, `render.py` | Vẽ trục ra, trục vào, bánh răng lớn và bản lắp từ hồ sơ tính |
+| `model.py` | Dựng mô hình 3D bằng CadQuery, xuất STEP và GLB |
 | `viewer.py` | Đổi DXF đã lưu thành SVG bấm được. Tên chi tiết nằm trong dữ liệu mở rộng `RFCAD` của từng nét DXF |
 | `report.py` | Viết thuyết minh từ cùng hồ sơ đó |
-| `verify.py` | Đọc lại DXF và DOCX đã lưu, so với hồ sơ tính |
+| `verify.py` | Đọc lại DXF, DOCX và STEP đã lưu, so với hồ sơ tính; tìm chi tiết 3D đè lên nhau |
 
 ## Chỉnh được bằng chat
 
-Bốn số đầu vào của đề, khoảng cách trục, ψba, đường kính lắp khớp nối và bánh răng, chiều dài đoạn khớp nối, ổ lăn. Lựa chọn không đạt bền hoặc ngoài dãy đang có thì bị từ chối kèm lý do. Mỗi lần sửa là một phiên bản mới, bản cũ giữ nguyên.
+Bốn số đầu vào của đề, khoảng cách trục, ψba, đường kính lắp khớp nối của hai trục, đường kính lắp bánh răng, chiều dài đoạn khớp nối trục ra, ổ lăn của hai trục, vật liệu (thép 45 hoặc 40X). Lựa chọn không đạt bền hoặc ngoài dãy đang có thì bị từ chối kèm lý do. Mỗi lần sửa là một phiên bản mới, bản cũ giữ nguyên.
 
 ## Giới hạn
 
 - Chọn giá trị quá lớn so với tải có thể làm chữ trên bản vẽ đè nhau hoặc tràn khung. `verify.py` báo lỗi các bản này.
-
 - Các bảng tra trong `tables.py` và hệ số giả định **chưa được đối chiếu với tiêu chuẩn và catalogue**. Cần kỹ sư cơ khí kiểm trước khi chế tạo.
 - Dung sai hình học và độ nhám trên bản vẽ là trị số cố định, chưa chọn theo kích thước.
-- Chưa kiểm độ võng và góc xoay của trục, quá tải khi mở máy, nhiệt, bôi trơn.
+- Hệ số quá tải khi mở máy là giả định. Vỏ hộp, nắp ổ và bu lông lấy theo kết cấu, chưa tính bền. Chưa tính nhiệt và bôi trơn.
+- Đề trong `examples/` là đề tự đặt. Chưa so kết quả với đồ án hay hộp giảm tốc có thật.
 - `verify.py` chứng minh file khớp hồ sơ tính, không chứng minh thiết kế đúng.
-- Chưa có DWG, bản vẽ lắp và mô hình 3D.
+- Chưa xuất DWG. Phần mềm CAD mở được DXF và lưu lại thành DWG.
+- Bản vẽ chi tiết mới có hai trục và bánh răng lớn. Vỏ hộp và nắp ổ chỉ có trên bản lắp và mô hình 3D.
+
+`src/rfcad/vendor/three` là three.js 0.170.0, giấy phép MIT.

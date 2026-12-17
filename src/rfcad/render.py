@@ -17,14 +17,15 @@ class Backend(MatplotlibBackend):
 
 
 def render(doc, *paths):
-    """Plot the A3 sheet at true size."""
+    """Plot the sheet at true size."""
+    w, h = doc.header["$LIMMAX"][:2]
     doc.styles.get("CHU").dxf.font = "LiberationSans-Regular.ttf"  # same metrics as Arial, present on Linux
-    fig = plt.figure(figsize=(420 / 25.4, 297 / 25.4))
+    fig = plt.figure(figsize=(w / 25.4, h / 25.4))
     ax = fig.add_axes([0, 0, 1, 1])
     cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.BLACK, lineweight_scaling=2.5)
     Frontend(RenderContext(doc), Backend(ax, adjust_figure=False), config=cfg).draw_layout(doc.modelspace(), finalize=True)
-    ax.set_xlim(0, 420)
-    ax.set_ylim(0, 297)
+    ax.set_xlim(0, w)
+    ax.set_ylim(0, h)
     for p in paths:
         fig.savefig(p, dpi=130)
     plt.close(fig)

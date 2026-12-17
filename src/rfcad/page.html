@@ -1,5 +1,6 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>ready_for_cad</title>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js"}}</script>
 <style>
 :root{color-scheme:light;--ink:#1b2430;--line:#c9cfd8;--blue:#17508f}*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:#f4f5f7}
@@ -17,6 +18,7 @@ button.q[aria-pressed=true]{background:#e3edf8;border-color:var(--blue);color:#0
 .work{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
 #view{background:#fff;border:1px solid var(--line);aspect-ratio:420/297;overflow:hidden;touch-action:none;cursor:grab}
 #view svg{width:100%;height:100%;display:block}
+#view canvas{display:block;width:100%;height:100%}
 .l{fill:none;stroke:#14171c;stroke-linecap:round;stroke-linejoin:round}.f{fill:#14171c}.h{fill:transparent}
 #view g[data-part]{cursor:pointer}
 .hot .l{stroke:#2f7ccb}.hot .f{fill:#2f7ccb}.on .l{stroke:#c2410c}.on .f{fill:#c2410c}.on>.h:only-child{fill:#f9731626}
@@ -29,15 +31,16 @@ nav{display:flex;gap:16px;flex-wrap:wrap}a{color:var(--blue)}
 mark{background:#ffe9ad;padding:0 4px}details{margin-top:18px}summary{cursor:pointer;font-weight:600;font-size:17px;margin-bottom:8px}
 @media(max-width:980px){.work{grid-template-columns:minmax(0,1fr)}}
 </style>
-<main><h1>Trục ra hộp giảm tốc một cấp</h1>
-<p>Nhập đề bài có công suất trục ra, số vòng quay động cơ, tỉ số truyền và tuổi thọ. Sau đó bấm vào bản vẽ để xem cách tính, hoặc nhắn để sửa thiết kế.</p>
+<main><h1>Hộp giảm tốc một cấp</h1>
+<p>Nhập đề bài có công suất trục ra, số vòng quay động cơ, tỉ số truyền và tuổi thọ. Kết quả gồm bốn bản vẽ, mô hình 3D và thuyết minh. Bấm vào chi tiết để xem cách tính, hoặc nhắn để sửa thiết kế.</p>
 <form id="new"><label for="b">Đề bài</label><textarea id="b" required>Thiết kế hộp giảm tốc một cấp bánh răng trụ răng thẳng. Công suất trên trục ra 5,5 kW, động cơ quay 1450 vòng/phút, tỉ số truyền 4, làm việc 20000 giờ, tải trọng êm.</textarea>
 <button>Thiết kế</button></form><div id="state" role="status"></div>
 <section id="r" hidden>
 <div class="bar" id="vers" aria-label="Các phiên bản"></div>
 <div class="work"><div>
+<div class="bar" id="tabs" aria-label="Chọn bản vẽ"></div>
 <div id="view"></div>
-<div class="bar" style="margin-top:8px"><button class="q" id="in" type="button">Phóng to</button><button class="q" id="outz" type="button">Thu nhỏ</button><button class="q" id="fit" type="button">Vừa khung</button></div>
+<div class="bar" style="margin-top:8px"><button class="q" id="in" type="button">Phóng to</button><button class="q" id="outz" type="button">Thu nhỏ</button><button class="q" id="fit" type="button">Vừa khung</button><button class="q" id="open" type="button" aria-pressed="false" hidden>Ẩn vỏ hộp</button></div>
 <div class="bar" id="parts" aria-label="Chọn chi tiết"></div>
 <nav id="f"></nav>
 <details><summary>Đối chiếu file</summary><div class="wrap"><table id="fc"></table></div></details>
@@ -46,51 +49,82 @@ mark{background:#ffe9ad;padding:0 4px}details{margin-top:18px}summary{cursor:poi
 </div><aside>
 <section><h2>Sửa hoặc hỏi về thiết kế</h2><div id="log" role="log"></div>
 <form id="chat"><label for="m" id="ml">Tin nhắn</label><textarea id="m" rows="2" required placeholder="Ví dụ: đổi công suất sang 7,5 kW"></textarea><button>Gửi</button></form></section>
-<section><h2 id="pn">Chi tiết đang chọn</h2><p id="ph">Bấm vào một đoạn trục, rãnh then hoặc kích thước trên bản vẽ.</p><div class="wrap"><table id="pi"></table></div></section>
+<section><h2 id="pn">Chi tiết đang chọn</h2><p id="ph">Bấm vào một chi tiết hoặc kích thước trên bản vẽ, hay một khối trong mô hình 3D.</p><div class="wrap"><table id="pi"></table></div></section>
 </aside></div></section></main>
 <script>
 const $=i=>document.getElementById(i),n=x=>typeof x=='number'?x.toLocaleString('vi',{maximumFractionDigits:Math.abs(x)>=1000?0:Math.abs(x)>=1?2:3,useGrouping:false}):x
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 const rows=(t,head,data)=>{t.replaceChildren();for(const[r,tag]of[[head,'th'],...data.map(d=>[d,'td'])]){const tr=t.insertRow();for(const c of r){const e=el(tag);if(c&&c.assumed)e.append(el('mark','','giả định'),' '+c.text);else e.textContent=c;tr.append(e)}}}
 const val=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.assumed?{assumed:1,text:x.how}:x.how],chk=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.sense+' '+(n(x.limit)+' '+x.unit).trim(),x.ok?'Đạt':'Không đạt']
-let vs=[],cur=-1,part=null,hist=[],box,busy=false
+const TABS={'truc-ra':'Trục ra','truc-vao':'Trục vào','banh-rang':'Bánh răng lớn',lap:'Bản vẽ lắp','3d':'Mô hình 3D'}
+let vs=[],cur=-1,part=null,hist=[],box,full,tab='truc-ra',gl=null,turn=0,busy=false
 const post=async(u,b)=>{const q=await fetch(u,{method:'POST',body:b}),d=await q.json();if(!q.ok)throw Error(d.error);return d}
 const lock=b=>{busy=b;for(const x of document.querySelectorAll('form button,#vers button'))x.disabled=b}
 
-async function show(i){const{id,record:r}=vs[i],u='/files/'+id+'/',q=await fetch(u+'truc-ra.svg');if(!q.ok)throw Error('không tải được bản vẽ');const svg=await q.text()
-cur=i;$('view').innerHTML=svg;box=box||[0,0,420,297];zoom()
+async function show(i){cur=i;const r=vs[i].record
 $('vers').replaceChildren(el('span','','Phiên bản:'),...vs.map((v,k)=>{const b=el('button','q',String(k+1));b.type='button';b.setAttribute('aria-pressed',k==i);b.onclick=()=>show(k).catch(e=>say(0,e.message));return b}))
 const bad=r.file_checks.filter(x=>!x.ok).length;$('state').className=bad?'bad':'';$('state').textContent=bad?bad+' mục đối chiếu không đạt. Không dùng bộ file này.':'Phiên bản '+(i+1)+': mọi mục đối chiếu đều đạt.'
-$('f').replaceChildren(...[['truc-ra.pdf','Bản vẽ PDF'],['truc-ra.dxf','Bản vẽ DXF'],['thuyet-minh.docx','Thuyết minh Word'],['record.json','Hồ sơ tính JSON']].map(([f,t])=>{const a=el('a','',t);a.href=u+f;a.download=f;return a}))
-rows($('fc'),['Mục','Kết quả','Chi tiết'],r.file_checks.map(x=>[x.name,x.ok?'Đạt':'Không đạt',x.detail]))
+rows($('fc'),['File','Mục','Kết quả','Chi tiết'],r.file_checks.map(x=>[x.file,x.name,x.ok?'Đạt':'Không đạt',x.detail]))
 rows($('c'),['Mục','Tính được','Giới hạn','Kết quả'],r.checks.map(chk));rows($('v'),['Đại lượng','Giá trị','Cách tính, nguồn'],Object.values(r.values).map(val))
-$('parts').replaceChildren(...Object.entries(r.parts).filter(([k])=>k!='sheet').map(([k,p])=>{const b=el('button','q',p.name);b.type='button';b.dataset.p=k;b.onclick=()=>pick(part==k?null:k);return b}))
-$('r').hidden=false;pick(part)}
+$('r').hidden=false;await view(tab,true)}
+
+// one tab at a time: a sheet as SVG or the solid model
+async function view(t,keep){const my=++turn,{id,record:r}=vs[cur],u='/files/'+id+'/',is3=t=='3d';let found
+$('tabs').replaceChildren(...Object.entries(TABS).map(([k,n])=>{const b=el('button','q',n);b.type='button';b.setAttribute('aria-pressed',k==t);b.onclick=()=>view(k).catch(e=>say(0,e.message));return b}))
+$('f').replaceChildren(...[...(is3?[['hop-giam-toc.step','Mô hình STEP'],['hop-giam-toc.glb','Mô hình GLB']]:[[t+'.pdf','Bản vẽ PDF'],[t+'.dxf','Bản vẽ DXF']]),['thuyet-minh.docx','Thuyết minh Word'],['record.json','Hồ sơ tính JSON']].map(([f,n])=>{const a=el('a','',n);a.href=u+f;a.download=f;return a}))
+$('open').hidden=!is3
+if(is3){if(!gl)gl=await solid();if(my!=turn)return;const ok=await gl.load(u+'hop-giam-toc.glb',keep&&tab==t);if(my!=turn||!ok)return;V.replaceChildren(gl.canvas);gl.size();found=gl.parts()}
+else{const q=await fetch(u+t+'.svg');if(!q.ok)throw Error('không tải được bản vẽ');const svg=await q.text();if(my!=turn)return
+V.innerHTML=svg;const f=V.querySelector('svg').getAttribute('viewBox').split(' ').map(Number);if(!keep||tab!=t||!box||f[2]!=full[2])box=[...f];full=f;zoom();found=new Set([...V.querySelectorAll('g[data-part]')].map(g=>g.dataset.part))}
+tab=t
+$('parts').replaceChildren(...Object.entries(r.parts).filter(([k])=>k!='sheet'&&found.has(k)).map(([k,p])=>{const b=el('button','q',p.name);b.type='button';b.dataset.p=k;b.onclick=()=>pick(part==k?null:k);return b}))
+pick(part)}
+
+async function solid(){const[T,{GLTFLoader},{OrbitControls}]=await Promise.all([import('three'),import('/three/loaders/GLTFLoader.js'),import('/three/controls/OrbitControls.js')])
+const R=new T.WebGLRenderer({antialias:true}),S=new T.Scene,C=new T.PerspectiveCamera(35,420/297,1,20000),O=new OrbitControls(C,R.domElement),ray=new T.Raycaster
+S.background=new T.Color(0xffffff);S.add(new T.HemisphereLight(0xffffff,0x9aa3ad,2.2));const sun=new T.DirectionalLight(0xffffff,2);C.add(sun);sun.position.set(.6,1,.5);S.add(C)
+R.setPixelRatio(Math.min(2,devicePixelRatio));const ink=new T.LineBasicMaterial({color:0x14171c,transparent:true,opacity:.55});let root=null,meshes=[],url='',bare=false
+const draw=()=>R.render(S,C);O.addEventListener('change',draw)
+const size=()=>{const w=V.clientWidth,h=V.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();draw()}
+const fit=()=>{const b=new T.Box3().setFromObject(root),c=b.getCenter(new T.Vector3),r=b.getSize(new T.Vector3).length()/2;O.target.copy(c);C.position.copy(c).add(new T.Vector3(.75,.6,1).setLength(r/Math.sin(C.fov*Math.PI/360)*.95));C.near=r/50;C.far=r*20;C.updateProjectionMatrix();O.update();draw()}
+const shell=['case','caps','fasteners'],cover=()=>{for(const m of meshes)m.visible=!(bare&&shell.includes(m.userData.part));$('open').setAttribute('aria-pressed',bare);draw()}
+let down=null;R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY])
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;const b=R.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),C);const h=ray.intersectObjects(meshes.filter(m=>m.visible),false)[0];pick(h?h.object.userData.part:null)})
+addEventListener('resize',()=>{if(tab=='3d')size()})
+return{canvas:R.domElement,size,fit,parts:()=>new Set(meshes.map(m=>m.userData.part)),
+zoom:k=>{C.position.sub(O.target).multiplyScalar(k).add(O.target);O.update();draw()},toggle:()=>{bare=!bare;cover()},
+mark:p=>{const r=vs[cur].record,has=meshes.some(m=>m.userData.part==p),q=has?p:p&&(p.includes('key_')?'keys':p.startsWith('in_')?'in_shaft':r.shaft.steps.some(s=>s.role==p)?'shaft':null);for(const m of meshes){m.material.emissive.setHex(q&&m.userData.part==q?0xc2410c:0);m.material.emissiveIntensity=.75}draw()},
+async load(u,keep){if(u==url)return true;const g=await new GLTFLoader().loadAsync(u);if(root){S.remove(root);for(const m of meshes){m.children[0].geometry.dispose();m.geometry.dispose();m.material.dispose()}}
+root=g.scene;url=u;meshes=[];root.traverse(o=>{if(!o.isMesh)return;let n=o;while(n&&!(n.userData.name||'').includes('|'))n=n.parent;o.userData.part=n?n.userData.name.split('|')[1]:'';o.material=o.material.clone();o.material.metalness=.25;o.material.roughness=.55;meshes.push(o)});for(const m of meshes)m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry,25),ink));S.add(root);C.aspect=V.clientWidth/V.clientHeight;if(!keep)fit();cover();return true}}}
 
 function pick(p){part=p;const r=vs[cur].record;mark('on',p);for(const b of $('parts').children)b.setAttribute('aria-pressed',b.dataset.p==p)
 $('ph').hidden=!!p;$('pi').replaceChildren();$('pn').textContent=p?r.parts[p].name:'Chi tiết đang chọn';$('ml').textContent=p?'Tin nhắn về: '+r.parts[p].name:'Tin nhắn';if(!p)return
-const s=r.shaft.steps.find(x=>x.role==p),k=r.shaft.keys.find(x=>'key_'+x.tag==p),d=[],mm=x=>n(x)+' mm'
-if(s){d.push(['Đường kính','Ø'+s.d+(s.tol?s.tol.fit:''),s.tol?'sai lệch +'+n(s.tol.dev[0])+' / +'+n(s.tol.dev[1]):'không ghi dung sai'],['Chiều dài',mm(s.l),'kết cấu'])
-if(p.startsWith('bearing'))d.push(['Ổ lăn',r.bearing.name,`d ${r.bearing.d}, D ${r.bearing.D}, B ${r.bearing.B} mm, C ${n(r.bearing.C_kN)} kN`])}
+const d=[],mm=x=>n(x)+' mm',w=r.wheel,c=r.case
+for(const[o,pre]of[[r,''],[r.input,'in_']]){const s=o.shaft.steps.find(x=>x.role==p),k=o.shaft.keys.find(x=>pre+'key_'+x.tag==p),b=o.bearing
+if(s)d.push(['Đường kính','Ø'+n(s.d)+(s.tol?s.tol.fit:''),s.tol?'sai lệch '+s.tol.dev.map(x=>(x>0?'+':'')+n(x)).join(' / '):'không ghi dung sai'],['Chiều dài',mm(s.l),'kết cấu'])
+if(p.startsWith(pre+'bearing')||p==(pre?'brg_in':'brg_out'))d.push(['Ổ lăn',b.name,`d ${b.d}, D ${b.D}, B ${b.B} mm, C ${n(b.C_kN)} kN`])
 if(k)d.push(['Then b×h×l',`${k.b}×${k.h}×${k.l}`,'tra theo đường kính Ø'+k.d],['Chiều sâu rãnh t1',mm(k.t1),'tra bảng'])
-if(p=='shaft')d.push(['Chiều dài',mm(r.shaft.length),'tổng các đoạn'],['Khối lượng',n(r.shaft.mass_kg)+' kg','thể tích × 7,85'],['Vật liệu',r.shaft.material,''])
+if(p==pre+'shaft')d.push(['Chiều dài',mm(o.shaft.length),'tổng các đoạn'],['Khối lượng',n(o.shaft.mass_kg)+' kg','thể tích × 7,85'],['Vật liệu',o.shaft.material,''])}
+if(p=='wheel')d.push(['Lỗ moay ơ','Ø'+w.bore+'H7','lắp với trục k6'],['Moay ơ',`Ø${w.hub_d} × ${n(w.hub_l)} mm`,'kết cấu'],['Đĩa',w.rim?`dày ${w.web} mm, ${w.holes} lỗ Ø${w.hole_d}`:'đặc','kết cấu'],['Khối lượng',n(w.mass_kg)+' kg','thể tích × 7,85'],['Vật liệu',w.material,''])
+if(p=='case')d.push(['Kích thước bao',`${n(c.size.length)} × ${n(c.size.width)} × ${n(c.size.height)} mm`,'kết cấu'],['Bu lông ghép nắp',`${c.bolts.length} × M${c.bolt}`,'kết cấu, chưa tính bền'])
+for(const b of r.bom)if(b.part==p)d.push([b.name,b.qty+' cái',b.material||'mua sẵn'])
 const P=r.parts[p];d.push(...P.values.map(x=>val(r.values[x])),...r.checks.filter(x=>P.checks.includes(x.name)).map(chk).map(x=>[x[0],x[1],'cần '+x[2]+': '+x[3].toLowerCase()]))
 if(d.length)rows($('pi'),['Đại lượng','Giá trị','Cách tính, nguồn'],d)}
-const mark=(c,p)=>{for(const g of $('view').querySelectorAll('g[data-part]'))g.classList.toggle(c,!!p&&g.dataset.part==p)}
+const mark=(c,p)=>{if(tab=='3d'){if(c=='on')gl.mark(p);return}for(const g of $('view').querySelectorAll('g[data-part]'))g.classList.toggle(c,!!p&&g.dataset.part==p)}
 
 // pan and zoom by viewBox; a press that does not move is a click
 const V=$('view'),zoom=()=>{const s=V.querySelector('svg');if(s)s.setAttribute('viewBox',box.join(' '))}
-const scale=(k,fx=.5,fy=.5)=>{const w=Math.min(840,Math.max(20,box[2]*k)),h=w*297/420;box=[box[0]+(box[2]-w)*fx,box[1]+(box[3]-h)*fy,w,h];zoom()}
-$('in').onclick=()=>scale(1/1.4);$('outz').onclick=()=>scale(1.4);$('fit').onclick=()=>{box=[0,0,420,297];zoom()}
-V.addEventListener('wheel',e=>{e.preventDefault();const r=V.getBoundingClientRect();scale(Math.exp(e.deltaY*.0015),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false})
+const scale=(k,fx=.5,fy=.5)=>{if(tab=='3d')return gl.zoom(k);const w=Math.min(full[2]*2,Math.max(20,box[2]*k)),h=w*full[3]/full[2];box=[box[0]+(box[2]-w)*fx,box[1]+(box[3]-h)*fy,w,h];zoom()}
+$('in').onclick=()=>scale(1/1.4);$('outz').onclick=()=>scale(1.4);$('fit').onclick=()=>{if(tab=='3d')return gl.fit();box=[...full];zoom()};$('open').onclick=()=>gl.toggle()
+V.addEventListener('wheel',e=>{if(tab=='3d')return;e.preventDefault();const r=V.getBoundingClientRect();scale(Math.exp(e.deltaY*.0015),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false})
 let drag=null;const at=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('g[data-part]')?.dataset.part
-V.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,b:[...box],m:false};V.setPointerCapture(e.pointerId)}
-V.onpointermove=e=>{if(!drag)return mark('hot',at(e));const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.m=true;if(drag.m){const k=box[2]/V.clientWidth;box=[drag.b[0]-dx*k,drag.b[1]-dy*k,box[2],box[3]];zoom()}}
+V.onpointerdown=e=>{if(tab=='3d')return;drag={x:e.clientX,y:e.clientY,b:[...box],m:false};V.setPointerCapture(e.pointerId)}
+V.onpointermove=e=>{if(tab=='3d')return;if(!drag)return mark('hot',at(e));const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.m=true;if(drag.m){const k=box[2]/V.clientWidth;box=[drag.b[0]-dx*k,drag.b[1]-dy*k,box[2],box[3]];zoom()}}
 V.onpointerup=e=>{const d=drag;drag=null;if(d&&!d.m)pick(at(e)||null)};V.onpointercancel=()=>drag=null;V.onpointerleave=()=>mark('hot',null)
 
 const say=(me,t)=>{const d=el('div',me?'me':'ai',t);$('log').append(d);d.scrollIntoView({block:'nearest'});return d}
-$('new').onsubmit=async e=>{e.preventDefault();if(busy)return;lock(true);$('r').hidden=true;$('state').className='';$('state').textContent='Đang đọc đề, tính và vẽ…'
-try{const d=await post('/run',$('b').value);vs=[d];part=null;hist=[];box=null;$('log').replaceChildren();await show(0)}catch(x){$('state').className='bad';$('state').textContent='Dừng: '+x.message}lock(false)}
+$('new').onsubmit=async e=>{e.preventDefault();if(busy)return;lock(true);$('r').hidden=true;$('state').className='';$('state').textContent='Đang đọc đề, tính, vẽ và dựng 3D, khoảng nửa phút…'
+try{const d=await post('/run',$('b').value);vs=[d];part=null;hist=[];box=null;tab='truc-ra';$('log').replaceChildren();await show(0)}catch(x){$('state').className='bad';$('state').textContent='Dừng: '+x.message}lock(false)}
 $('chat').onsubmit=async e=>{e.preventDefault();const t=$('m').value.trim();if(busy||!t)return;lock(true);say(1,t);const w=say(0,'Đang xử lý…');let a
 try{const d=await post('/chat',JSON.stringify({id:vs[cur].id,message:t,part,history:hist}));$('m').value=''
 if(d.record){const from=cur+1;vs.push(d);await show(vs.length-1);const c=d.record.log.at(-1).changes;w.textContent=`Đã tạo phiên bản ${vs.length} từ phiên bản ${from}.`;const tb=el('table');rows(tb,['Thay đổi','Trước','Sau'],c);const wr=el('div','wrap');wr.append(tb);w.append(wr);if(d.record.file_checks.some(x=>!x.ok))w.append(el('span','warn','Bản vẽ phiên bản này có lỗi khi đối chiếu. Không dùng bộ file này.'));a='Đã sửa: '+c.map(x=>`${x[0]} ${x[1]} → ${x[2]}`).join('; ')}

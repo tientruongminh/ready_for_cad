@@ -24,6 +24,16 @@ BEARING = {
 # elastic pin coupling: torque up to N.m -> pin circle diameter mm
 COUPLING = [(63, 71), (125, 90), (250, 105), (500, 130), (1000, 160), (2000, 200)]
 
+# standard motor powers, kW
+MOTOR = [0.55, 0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37]
+
+# steel: gear hardness pair, sigma_b, sigma_yield, trial torsion stress MPa, stress raisers (key, press fit, teeth), hardness note
+MATERIAL = {
+    "45": {"name": "Thép 45", "hb": (245, 230), "sb": 750, "sy": 450, "tau": 20, "key": (1.95, 1.80), "fit": (2.4, 1.9), "teeth": (1.7, 1.55), "note": "HB 192…240"},
+    "40X": {"name": "Thép 40X", "hb": (255, 240), "sb": 850, "sy": 550, "tau": 25, "key": (2.10, 1.95), "fit": (2.7, 2.1), "teeth": (1.75, 1.6), "note": "HB 230…260"},
+}
+
+_SIZE_ALLOY = [0.89, 0.83, 0.77, 0.73, 0.70, 0.66, 0.64, 0.62]
 _SIZE = ([15, 20, 30, 40, 50, 70, 80, 100],
          [0.95, 0.92, 0.88, 0.85, 0.81, 0.76, 0.73, 0.70],
          [0.92, 0.89, 0.81, 0.78, 0.76, 0.73, 0.71, 0.70])
@@ -55,6 +65,20 @@ def k6(d):
     return _band(d, [(18, 30, (0.015, 0.002)), (30, 50, (0.018, 0.002)), (50, 80, (0.021, 0.002)), (80, 120, (0.025, 0.003))])
 
 
+def h8(d):
+    return (0, -_band(d, [(18, 30, .033), (30, 50, .039), (50, 80, .046), (80, 120, .054), (120, 180, .063), (180, 250, .072),
+                          (250, 315, .081), (315, 400, .089), (400, 500, .097), (500, 630, .110), (630, 800, .125)]))
+
+
+def h7_hole(d):
+    return (_band(d, [(18, 30, .021), (30, 50, .025), (50, 80, .030), (80, 120, .035)]), 0)
+
+
+def js9(b):
+    v = _band(b, [(3, 6, .015), (6, 10, .018), (10, 18, .021), (18, 30, .026)])
+    return (v, -v)
+
+
 def n9(b):
     return _band(b, [(3, 6, (0, -0.030)), (6, 10, (0, -0.036)), (10, 18, (0, -0.043)), (18, 30, (0, -0.052))])
 
@@ -66,8 +90,9 @@ def key_for(d):
     raise ValueError(f"không có then cho trục {d} mm")
 
 
-def size_factor(d):
+def size_factor(d, alloy=False):
     xs, sig, tau = _SIZE
+    sig = _SIZE_ALLOY if alloy else sig
     i = min(max(bisect_left(xs, d), 1), len(xs) - 1)
     k = (d - xs[i - 1]) / (xs[i] - xs[i - 1])
     return sig[i - 1] + k * (sig[i] - sig[i - 1]), tau[i - 1] + k * (tau[i] - tau[i - 1])

@@ -1,21 +1,22 @@
 import json
 import math
+import shutil
 
 import ezdxf
 import pytest
 from docx import Document
 
 from rfcad import brief, chat, llm
-from rfcad.calc import DesignError, design
+from rfcad.calc import PARTS, DesignError, design
 from rfcad.cli import build, run
 from rfcad.sheet import APP, PART
-from rfcad.verify import check_files
+from rfcad.verify import SHEETS, STEP, check_files, check_model
 
 DE01 = {"p_out_kw": 5.5, "n_in_rpm": 1450, "ratio": 4, "life_h": 20000}
 
 
 def failed(rec, d):
-    return [c["name"] for c in check_files(rec, d / "truc-ra.dxf", d / "thuyet-minh.docx") if not c["ok"]]
+    return [c["name"] for c in check_files(rec, d) if not c["ok"]]
 
 
 def claude_says(monkeypatch, answer):
@@ -29,11 +30,22 @@ def edit(monkeypatch, rec, set_=(), reset=(), action="change", reply=""):
     return chat.respond(rec, "yêu cầu")
 
 
+def clean(rec):
+    return [c for c in rec["file_checks"] if not c["ok"]] == []
+
+
+@pytest.fixture(scope="session")
+def once(tmp_path_factory):
+    d = tmp_path_factory.mktemp("de01")
+    rec = run(json.dumps(DE01), d)
+    assert clean(rec)
+    return rec, d
+
+
 @pytest.fixture
-def made(tmp_path):
-    rec = run(json.dumps(DE01), tmp_path)
-    assert failed(rec, tmp_path) == []
-    return rec, tmp_path
+def made(once, tmp_path):
+    d = shutil.copytree(once[1], tmp_path / "v1")
+    return json.loads((d / "record.json").read_text()), d
 
 
 def test_torque_matches_power():
@@ -51,7 +63,7 @@ def test_out_of_range_is_refused(bad):
 @pytest.mark.parametrize("p,n,u", [(0.5, 2900, 2), (1.5, 720, 6), (15, 1450, 3.15), (30, 2900, 4)])
 def test_other_sizes(tmp_path, p, n, u):
     rec = run(json.dumps({"p_out_kw": p, "n_in_rpm": n, "ratio": u, "life_h": 20000}), tmp_path)
-    assert failed(rec, tmp_path) == []
+    assert clean(rec)
 
 
 def test_typed_over_dimension_is_caught(made):
@@ -138,7 +150,7 @@ def test_untagged_line_is_caught(made):
 
 def test_svg_covers_every_part(made):
     rec, d = made
-    svg = (d / "truc-ra.svg").read_text()
+    svg = "".join((d / f"{s}.svg").read_text() for s in SHEETS)
     assert {p for p in rec["parts"] if f'data-part="{p}"' in svg} == set(rec["parts"])
     assert 'data-part=""' not in svg
 
@@ -148,10 +160,9 @@ def test_chat_change_rebuilds_files(made, monkeypatch):
     new, _, _ = edit(monkeypatch, rec, {"d_coupling": 40, "p_out_kw": None})
     assert new["shaft"]["steps"][4]["d"] == 40 and rec["shaft"]["steps"][4]["d"] == 35
     assert any(c[0] == "Đoạn lắp khớp nối" for c in new["log"][0]["changes"])
-    build(new, d / "v2")
-    assert failed(new, d / "v2") == []
+    assert clean(build(new, d / "v2"))
     back, _, _ = edit(monkeypatch, new, reset=["d_coupling"])
-    assert back["shaft"] == rec["shaft"] and len(back["log"]) == 2
+    assert json.dumps(back["shaft"]) == json.dumps(rec["shaft"]) and len(back["log"]) == 2
 
 
 @pytest.mark.parametrize("pin,msg", [({"d_coupling": 22}, "mỏi tại khớp nối"), ({"d_coupling": 33}, "dãy"), ({"aw": 80}, "khoảng cách trục 80"), ({"aw": 100}, "tiếp xúc"),
@@ -172,7 +183,60 @@ def test_svg_keeps_accents_separate():
     from ezdxf.fonts import fonts
 
     from rfcad.viewer import Svg
-    b = Svg()
+    b = Svg(297)
     b.entity_stack.append((SimpleNamespace(dxftype=lambda: "TEXT"), None))
     b.draw_filled_paths([fonts.make_font("LiberationSans-Regular.ttf", 5).text_path("ế")], None)
     assert b.out[-1].count("M") == 4  # body, its counter, circumflex, acute
+
+
+def spoil(d, sheet, change):
+    doc = ezdxf.readfile(d / f"{sheet}.dxf")
+    change(doc.modelspace())
+    doc.saveas(d / f"{sheet}.dxf")
+
+
+def shift(part, layer=PART):
+    def change(m):
+        e = max((e for e in m.query("LWPOLYLINE") if e.dxf.layer == layer and e.closed and e.get_xdata(APP)[0][1] == part), key=lambda e: len(e))
+        pts = e.get_points("xyb")
+        top = max(y for _, y, _ in pts)
+        e.set_points([(x, y + 1 if y == top else y, b) for x, y, b in pts], format="xyb")
+    return change
+
+
+@pytest.mark.parametrize("sheet,part,name", [("banh-rang", "wheel", "Mặt cắt bánh răng khớp hồ sơ thiết kế"), ("lap", "gear", "Trục và khoảng cách trục trên bản lắp khớp hồ sơ thiết kế")])
+def test_moved_edge_on_other_sheets_is_caught(made, sheet, part, name):
+    rec, d = made
+    spoil(d, sheet, shift(part))
+    assert name in failed(rec, d)
+
+
+@pytest.mark.parametrize("sheet", SHEETS)
+def test_lost_dimension_is_caught_on_every_sheet(made, sheet):
+    rec, d = made
+    spoil(d, sheet, lambda m: m.delete_entity(m.query("DIMENSION").first))
+    assert "Bộ kích thước khớp hồ sơ thiết kế" in failed(rec, d)
+
+
+def test_wrong_solid_is_caught(made):
+    import cadquery as cq
+    rec, d = made
+    asm, out = cq.Assembly.importStep(str(d / STEP)), cq.Assembly(name="x")
+    for c in asm.children:
+        if "|bushing|" in c.name:
+            continue
+        out.add(c.obj, name=c.name, loc=cq.Location((0, -3, 0)) if "|wheel|" in c.name else c.loc)
+    out.export(str(d / STEP))
+    bad = [c["name"] for c in check_model(rec, d) if not c["ok"]]
+    assert "Số chi tiết 3D khớp bảng kê" in bad and "Không có chi tiết nào đè lên nhau" in bad
+
+
+def test_material_and_input_shaft_can_be_changed(made, monkeypatch):
+    new, _, _ = edit(monkeypatch, made[0], {"material": "40X", "d_in_coupling": 24})
+    assert new["material"] == "40X" and new["input"]["shaft"]["steps"][-1]["d"] == 24
+    assert {"Vật liệu", "Trục vào: đoạn lắp khớp nối"} <= {c[0] for c in new["log"][0]["changes"]}
+
+
+def test_part_names_are_unique():
+    names = [n for n, _, _ in PARTS.values()]
+    assert len(names) == len(set(names))

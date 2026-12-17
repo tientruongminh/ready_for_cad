@@ -1,15 +1,17 @@
 import argparse
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
+from . import assembly, sheet, wheel
 from .brief import read
 from .calc import DesignError, design
 from .chat import respond
 from .render import render
 from .report import write
-from .sheet import draw
-from .verify import check_files
+from .verify import GLB, REPORT, SHEETS, STEP, check_files, check_model
 from .viewer import to_svg
 
 
@@ -29,13 +31,23 @@ def run(text, out):
 def build(rec, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    doc = draw(rec, out / "truc-ra.dxf")
-    render(doc, out / "truc-ra.pdf", out / "truc-ra.png")
-    (out / "truc-ra.svg").write_text(to_svg(out / "truc-ra.dxf"))
-    write(rec, out / "truc-ra.png", out / "thuyet-minh.docx")
-    rec["file_checks"] = check_files(rec, out / "truc-ra.dxf", out / "thuyet-minh.docx")
+    draw = {"truc-ra": sheet.draw, "truc-vao": lambda r, p: sheet.draw(r, p, "in"), "banh-rang": wheel.draw, "lap": assembly.draw}
+    with ProcessPoolExecutor(1, mp_context=get_context("spawn")) as pool:  # the 3D model takes longest, so it runs beside the sheets
+        solid = pool.submit(model_files, dict(rec), out)
+        for name in SHEETS:
+            doc = draw[name](rec, out / f"{name}.dxf")
+            render(doc, out / f"{name}.pdf", out / f"{name}.png")
+            (out / f"{name}.svg").write_text(to_svg(out / f"{name}.dxf"))
+        write(rec, {n: out / f"{k}.png" for k, n in SHEETS.items()}, out / REPORT)
+        rec["file_checks"] = check_files(rec, out) + solid.result()
     (out / "record.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2))
     return rec
+
+
+def model_files(rec, out):
+    from . import model
+    model.write(rec, out / STEP, out / GLB)
+    return check_model(rec, out)
 
 
 def main():
@@ -73,7 +85,7 @@ def main():
     for c in rec["checks"]:
         print(f"{'ĐẠT ' if c['ok'] else 'LỖI '} {c['name']}: {c['value']:.2f} {c['sense']} {c['limit']:.2f} {c['unit']}")
     for c in rec["file_checks"]:
-        print(f"{'ĐẠT ' if c['ok'] else 'LỖI '} {c['name']} {c['detail']}")
+        print(f"{'ĐẠT ' if c['ok'] else 'LỖI '} [{c['file']}] {c['name']} {c['detail']}")
     print(f"File: {a.out}")
     return 0 if all(c["ok"] for c in rec["file_checks"]) else 1
 

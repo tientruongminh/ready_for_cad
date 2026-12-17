@@ -1,14 +1,17 @@
-"""Draw the output shaft detail sheet (A3, first angle) from the design record."""
+"""Draw the shaft detail sheets (A3) from the design record. Other sheets reuse the helpers."""
 from contextlib import contextmanager
 from math import asin, cos, hypot, pi, tan
 
 import ezdxf
 from ezdxf.enums import MTextLineAlignment, TextEntityAlignment as Al
 
-PART, THIN, AXIS, HATCH, FRAME, DIM = "NET_DAM", "NET_MANH", "DUONG_TAM", "MAT_CAT", "KHUNG", "KICH_THUOC"
+from .tables import MATERIAL
+
+PART, THIN, AXIS, HATCH, FRAME, DIM, HIDDEN = "NET_DAM", "NET_MANH", "DUONG_TAM", "MAT_CAT", "KHUNG", "KICH_THUOC", "NET_KHUAT"
 APP = "RFCAD"  # extended data on every entity: the design part it shows
 SCALES = [1, 0.5, 0.4, 0.25, 0.2]
 X0, X1, Y0, Y1 = 25, 415, 5, 292  # frame on A3, binding edge on the left
+NOTES = 92  # level of the heading of the notes
 
 
 def vn(x, nd=3):
@@ -20,37 +23,64 @@ def scale_name(s):
     return f"1:{vn(1 / s)}"
 
 
-def draw(rec, path):
-    sh = rec["shaft"]
-    s = next(k for k in SCALES if sh["length"] * k <= 250)
+def new_doc(s, size=(420, 297)):
+    """Empty sheet with layers, text and dimension style; `s` is the drawing scale."""
     doc = ezdxf.new("R2018", setup=["linetypes"], units=4)
     doc.header["$MEASUREMENT"] = 1
+    doc.header["$LIMMAX"] = size
+    doc.modelspace().reset_limits((0, 0), size)  # saving copies these into the header
     doc.styles.add("CHU", font="arial.ttf")
-    for name, color, lw, lt in ((PART, 7, 50, "Continuous"), (THIN, 7, 18, "Continuous"), (AXIS, 1, 18, "CENTER"),
+    for name, color, lw, lt in ((PART, 7, 50, "Continuous"), (THIN, 7, 18, "Continuous"), (AXIS, 1, 18, "CENTER"), (HIDDEN, 3, 25, "HIDDEN"),
                                 (HATCH, 8, 13, "Continuous"), (FRAME, 7, 50, "Continuous"), (DIM, 5, 18, "Continuous")):
         doc.layers.add(name, color=color, lineweight=lw, linetype=lt)
     doc.appids.add(APP)
     doc.header["$LTSCALE"] = 0.35
     ds = doc.dimstyles.new("TCVN")
     for k, v in dict(dimtxsty="CHU", dimtxt=3.5, dimasz=3, dimexe=1.5, dimexo=0, dimgap=0.8, dimtad=1, dimtih=0, dimtoh=0,
-                     dimdec=1, dimzin=8, dimdsep=ord(","), dimlfac=1 / s, dimtfac=0.6, dimtdec=3, dimtzin=8, dimclrd=5, dimclre=5, dimclrt=7).items():
+                     dimdec=2, dimzin=8, dimdsep=ord(","), dimlfac=1 / s, dimtfac=0.6, dimtdec=3, dimtzin=8, dimclrd=5, dimclre=5, dimclrt=7).items():
         setattr(ds.dxf, k, v)
-    S = Sheet(doc, s, rec)
+    doc.set_modelspace_vport(height=size[1] * 1.05, center=(size[0] / 2, size[1] / 2))
+    return doc
+
+
+ABOVE, BELOW = 62, 32  # height of the marks over the outline and of the dimensions under it
+
+
+def floor(sh, s):
+    """Lowest level the dimensions may reach: above the notes and above the section titles."""
+    return max(NOTES + 6, 62 + max(k["d"] for k in sh["keys"]) / 2 * s + 23)
+
+
+def room(sh, s):
+    """Height left on the sheet at scale `s`."""
+    return Y1 - ABOVE - max(x["d"] for x in sh["steps"]) * s - BELOW - floor(sh, s)
+
+
+def draw(rec, path, which="out"):
+    """Detail sheet of the output shaft, or of the input shaft with its pinion."""
+    sh = (rec if which == "out" else rec["input"])["shaft"]
+    s = next(k for k in SCALES if sh["length"] * k <= 250 and room(sh, k) >= 0)
+    doc = new_doc(s)
+    S = Sheet(doc, s, rec, sh, "" if which == "out" else "in_")
     S.front()
     S.sections()
     with S.part("sheet"):
         S.notes()
-        S.title()
-    doc.set_modelspace_vport(height=310, center=(210, 148))
+        S.title("TRỤC RA" if which == "out" else "TRỤC VÀO", sh["material"], sh["mass_kg"], 1 if which == "out" else 2)
+    if which == "in":
+        with S.part("in_pinion"):
+            S.gear_table(150, NOTES + 2, rec["values"]["z1"]["value"], rec["values"]["m"]["value"], rec["values"]["d1"]["value"])
     doc.saveas(path)
     return doc
 
 
 class Sheet:
-    def __init__(self, doc, s, rec):
-        self.m, self.s, self.rec, self.sh = doc.modelspace(), s, rec, rec["shaft"]
-        self.ox = X0 + (X1 - X0 - self.sh["length"] * s) / 2
-        self.oy = 195
+    def __init__(self, doc, s, rec, sh=None, pre=""):
+        self.m, self.s, self.rec, self.sh, self.pre = doc.modelspace(), s, rec, sh, pre
+        self.right, self.top = (v - q for v, q in zip(doc.header["$LIMMAX"], (5, 5)))
+        if sh:
+            self.ox = X0 + (X1 - X0 - sh["length"] * s) / 2
+            self.oy = floor(sh, s) + BELOW + max(x["d"] for x in sh["steps"]) / 2 * s + room(sh, s) / 2
 
     @contextmanager
     def part(self, name):
@@ -66,18 +96,21 @@ class Sheet:
     def text(self, txt, at, h=3.5, align=Al.LEFT, rot=0, layer=THIN):
         self.m.add_text(txt, height=h, rotation=rot, dxfattribs={"layer": layer, "style": "CHU"}).set_placement(at, align=align)
 
-    def hdim(self, p1, p2, y, text="<>", dev=None):
-        self._dim(p1, p2, (p1[0], y), 0, text, dev)
+    def hdim(self, p1, p2, y, text="<>", dev=None, below=False):
+        """`below` puts the text under the dimension line, clear of extension lines that come from above."""
+        self._dim(p1, p2, (p1[0], y), 0, text, dev, below=below)
 
-    def _dim(self, p1, p2, base, angle, text, dev, outside=None):
+    def _dim(self, p1, p2, base, angle, text, dev, outside=None, below=False):
         d = self.m.add_linear_dim(base=base, p1=p1, p2=p2, angle=angle, dimstyle="TCVN", text=text, override={"dimgap": 1.5} if dev else None, dxfattribs={"layer": DIM})
         if dev:
             d.set_tolerance(dev[0], -dev[1], hfactor=0.6, align=MTextLineAlignment.MIDDLE, dec=3)
         if outside is not None:  # vertical dimension, text standing above the extension line
-            n = len(text.replace("%%c", "Ø").replace("<>", "00")) * 2.1 + (8 if dev else 0)
+            n = len(text.replace("%%c", "Ø").replace("<>", vn(abs(p2[1] - p1[1]) / self.s, 2))) * 2.1 + (10 if dev else 0)
             x, y = base[0], outside
             d.set_location((x - 3.3, y + 2 + n / 2), relative=False, leader=False)
             self.line((x, max(p1[1], p2[1])), (x, y + 3 + n), DIM)
+        if below:
+            d.set_location(((p1[0] + p2[0]) / 2, base[1] - 4.3), relative=False, leader=False)
         d.render()
 
     def arrow(self, tip, dx, dy, n=2.5):
@@ -126,15 +159,15 @@ class Sheet:
             with self.part(x["role"]):
                 self.step(i, x, top, low, feet)
         for k in sh["keys"]:
-            with self.part("key_" + k["tag"]):
+            with self.part(self.pre + "key_" + k["tag"]):
                 self.keyway(k, low)
-        with self.part("shaft"):
+        with self.part(self.pre + "shaft"):
             self.line((self.X(0) - 6, oy), (self.X(sh["length"]) + 6, oy), AXIS)
             self.hdim(end[0], end[1], low - 31)
 
     def step(self, i, x, top, low, feet):
         s, oy, st, sh = self.s, self.oy, self.sh["steps"], self.sh
-        role, r, first, last = x["role"], x["d"] / 2 * s, i == 0, i == len(st) - 1
+        role, r, first, last = x["role"].removeprefix("in_"), x["d"] / 2 * s, i == 0, i == len(st) - 1
         self.outline(i, 1)
         self.outline(i, -1)
         for cx in ([sh["chamfer"]] if first else []) + ([sh["length"] - sh["chamfer"]] if last else []):
@@ -144,14 +177,14 @@ class Sheet:
                 h = st[j]["d"] / 2 * s
                 self.line((self.X(at), oy - h), (self.X(at), oy + h), PART)
         # diameter: text stands above the outline, extension side up
-        mid = self.X(x["x"] + x["l"] * (0.5 if role in ("collar", "bearing_a") else 0.25))
+        mid = self.X(x["x"] + x["l"] * (0.5 if role.startswith("collar") or role == "bearing_a" else 0.25))
         t = x["tol"]
         self._dim((mid, oy - r), (mid, oy + r), (mid, oy), 90, f"%%c<>{t['fit']}" if t else "%%c<>", t and t["dev"], top)
         self.hdim(feet[i], feet[i + 1], low - 22, "(<>)" if role == "bearing_b" else "<>")
         # surface mark and geometric tolerance in the upper band
-        gdt = {"bearing_a": ("cyl", "0,005", ""), "gear": ("run", "0,025", "A-B"), "bearing_b": ("cyl", "0,005", ""), "coupling": ("run", "0,03", "A-B")}
+        gdt = {"bearing_a": ("cyl", "0,005", ""), "gear": ("run", "0,025", "C-D"), "pinion": ("run", "0,025", "C-D"), "bearing_b": ("cyl", "0,005", ""), "coupling": ("run", "0,03", "C-D")}
         if role in gdt:
-            fx, fy = self.X(x["x"] + x["l"] * (0.85 if first else 0.7)), top + 31 + (16 if role == "gear" else 0)
+            fx, fy = self.X(x["x"] + x["l"] * (0.85 if first else 0.7)), top + 31 + (16 if role in ("gear", "pinion") else 0)
             self.frame(fx, fy, oy + r, *gdt[role], left=first)
             # ISO 1302 allows the surface mark on top of the tolerance frame
             self.rough(fx - 13 if first else fx + 6, fy + 7, "Ra 0,8" if role.startswith("bearing") else "Ra 1,6")
@@ -160,7 +193,12 @@ class Sheet:
             self.m.add_solid([(mid - 1.6, py - 2.6), (mid + 1.6, py - 2.6), (mid, py)], dxfattribs={"layer": DIM})
             self.line((mid, py - 2.6), (mid, py - 4.5))
             self.m.add_lwpolyline([(mid - 2.5, py - 9.5), (mid + 2.5, py - 9.5), (mid + 2.5, py - 4.5), (mid - 2.5, py - 4.5)], close=True, dxfattribs={"layer": THIN})
-            self.text(role[-1].upper(), (mid, py - 7), 3.5, Al.MIDDLE_CENTER)
+            self.text("C" if role.endswith("a") else "D", (mid, py - 7), 3.5, Al.MIDDLE_CENTER)
+        if role == "pinion":
+            V = self.rec["values"]
+            for q in (1, -1):
+                self.line((self.X(x["x"]) - 3, oy + q * V["d1"]["value"] / 2 * s), (self.X(x["x"] + x["l"]) + 3, oy + q * V["d1"]["value"] / 2 * s), AXIS)
+                self.line((self.X(x["x"]), oy + q * V["df1"]["value"] / 2 * s), (self.X(x["x"] + x["l"]), oy + q * V["df1"]["value"] / 2 * s))
         if last:  # chamfer note
             c = (self.X(sh["length"] - sh["chamfer"] / 2), oy + r - sh["chamfer"] / 2 * s)
             self.line(c, (c[0] + 8, c[1] + 8))
@@ -179,7 +217,9 @@ class Sheet:
             self.line((cx, oy + sg * (r + 1)), (cx, oy + sg * (r + 6)), PART)
             self.line((cx, oy + sg * (r + 5)), (cx + 5, oy + sg * (r + 5)))
             self.arrow((cx + 5, oy + sg * (r + 5)), 1, 0)
-            self.text(k["tag"], (cx - 1.2, oy + sg * (r + 3.5)), 5, Al.MIDDLE_RIGHT)
+            # on a short step the left side is taken by the diameter
+            at, al = (cx + 6, Al.MIDDLE_LEFT) if st["l"] * s < 35 else (cx - 1.2, Al.MIDDLE_RIGHT)
+            self.text(k["tag"], (at, oy + sg * (r + 3.5)), 5, al)
 
     def offset(self, a, b, y):
         d = self.m.add_linear_dim(base=(a[0], y), p1=a, p2=b, dimstyle="TCVN", text="<>", dxfattribs={"layer": DIM})
@@ -222,7 +262,7 @@ class Sheet:
 
     def sections(self):
         for k, cx in zip(self.sh["keys"], (80, 170)):
-            with self.part("key_" + k["tag"]):
+            with self.part(self.pre + "key_" + k["tag"]):
                 self.section(k, cx)
 
     def section(self, k, cx):
@@ -253,23 +293,54 @@ class Sheet:
         for q, hw in ((-1.2, 1.5), (0, 2.5), (1.2, 1.5)):
             self.line((fx + 3.5 - hw, fy + 3.5 + q), (fx + 3.5 + hw, fy + 3.5 + q))
         self.text(val, (fx + 13, fy + 3.5), 3, Al.MIDDLE_CENTER)
-        self.text("A-B", (fx + 24, fy + 3.5), 3, Al.MIDDLE_CENTER)
+        self.text("C-D", (fx + 24, fy + 3.5), 3, Al.MIDDLE_CENTER)
+
+    def hard(self):
+        return MATERIAL[self.rec["material"]]["note"]
+
+    def gear_table(self, x, y, z, m, d):
+        self.table(x, y, (46, 24), [("Mô đun m", vn(m)), ("Số răng z", str(z)), ("Góc prôfin α", "20°"), ("Đường kính vòng chia", vn(d, 2)), ("Cấp chính xác", "8"), ("Hệ số dịch chỉnh", "0")])
+
+    def table(self, x, y, widths, rows, h=7, size=3, layer=THIN):
+        """Rows of text hanging below (x, y)."""
+        w, n = sum(widths), len(rows)
+        for i in range(n + 1):
+            self.line((x, y - i * h), (x + w, y - i * h), layer)
+        at = x
+        for c in (*widths, None):
+            self.line((at, y), (at, y - n * h), layer)
+            at += c or 0
+        for i, r in enumerate(rows):
+            at = x
+            for c, v in zip(widths, r):
+                self.text(v, (at + 1.5, y - (i + 0.5) * h), size, Al.MIDDLE_LEFT)
+                at += c
+
+    def hatch(self, pts, angle=0, scale=0.7):
+        h = self.m.add_hatch(dxfattribs={"layer": HATCH})
+        h.set_pattern_fill("ANSI31", scale=scale, angle=angle)
+        h.paths.add_polyline_path(pts, is_closed=True)
+
+    def shape(self, pts, layer=PART, hatch=None):
+        self.m.add_lwpolyline(pts, close=True, dxfattribs={"layer": layer})
+        if hatch:
+            self.hatch(pts, *hatch)
 
     def notes(self):
-        x, y = 240, 118
+        x, y = 240, NOTES
         self.text("YÊU CẦU KỸ THUẬT", (x + 45, y), 5)
         for i, n in enumerate((
-                "1. Vật liệu: thép 45, tôi cải thiện đạt độ rắn HB 192…240.",
+                f"1. Vật liệu: {self.sh['material'].replace('Thép', 'thép')}, tôi cải thiện đạt độ rắn {self.hard()}.",
                 "2. Dung sai kích thước không chỉ dẫn: trục h14, còn lại ±IT14/2.",
                 f"3. Bán kính góc lượn không chỉ dẫn R{vn(self.sh['fillet'])}; vát mép hai đầu {vn(self.sh['chamfer'])}×45°.",
                 "4. Bề mặt không chỉ dẫn độ nhám: Ra 6,3.",
                 "5. Làm sạch bavia, cạnh sắc; bôi dầu chống gỉ sau khi gia công.")):
             self.text(n, (x, y - 8 - i * 6), 3)
 
-    def title(self):
+    def title(self, name, material, mass, page):
         box = lambda x, y, w, h: self.m.add_lwpolyline([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], close=True, dxfattribs={"layer": FRAME})
-        box(X0, Y0, X1 - X0, Y1 - Y0)
-        x, y = X1 - 180, Y0
+        box(X0, Y0, self.right - X0, self.top - Y0)
+        x, y = self.right - 180, Y0
         box(x, y, 180, 40)
         for a, b in (((0, 10), (180, 10)), ((0, 20), (60, 20)), ((0, 30), (60, 30)), ((60, 0), (60, 40)), ((25, 10), (25, 40)), ((135, 0), (135, 40)), ((135, 25), (180, 25))):
             self.line((x + a[0], y + a[1]), (x + b[0], y + b[1]), FRAME)
@@ -278,9 +349,9 @@ class Sheet:
         t("Kiểm tra", 12.5, 25, 3)
         t("Ngày", 12.5, 15, 3)
         t("ready_for_cad", 30, 5, 3)
-        t("TRỤC RA", 97.5, 28, 7)
+        t(name, 97.5, 28, 7 if len(name) < 12 else 5)
         t("Hộp giảm tốc 1 cấp bánh răng trụ", 97.5, 16, 3)
-        t(self.sh["material"], 97.5, 5)
+        t(material, 97.5, 5)
         t(f"Tỉ lệ {scale_name(self.s)}", 157.5, 32.5)
-        t(f"{vn(self.sh['mass_kg'], 2)} kg", 157.5, 17.5)
-        t("Tờ 1 / 1", 157.5, 5)
+        t(f"{vn(mass, 2)} kg" if mass else "Khối lượng: xem chi tiết", 157.5, 17.5, 3.5 if mass else 2.5)
+        t(f"Tờ {page} / 4", 157.5, 5)
