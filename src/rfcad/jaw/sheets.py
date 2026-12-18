@@ -60,7 +60,8 @@ def shaft(rec, path):
     steps, key = g["shaft"], g["key"]
     end = steps[-1]["y1"]
     big = max(s["d"] / 2 + s["off"] for s in steps)
-    s = fit_scale(2 * end + 60, 4 * big + 200, A2[0] - 70, A2[1] - 120)
+    # the end view and its heading sit at the right of the sheet: the side view stops short of them
+    s = fit_scale(2 * end + 60, 4 * big + 200, A2[0] - 70 - 190, A2[1] - 120)
     doc = new_doc(s, A2)
     S = S2(doc, s, rec)
     ox = X0 + 25 - (-end) * s
@@ -158,7 +159,8 @@ def _grooves(w):
 def wheel(rec, path):
     w, key = rec["geo"]["wheel"], rec["geo"]["key"]
     R = w["D"] / 2 + 6
-    s = fit_scale(2 * R + max(w["rim"], w["hub"]) + 300, 2 * R + 120, A2[0] - 120, A2[1] - 130)
+    # height: the views sit 48 mm under the top edge, their lowest dimensions 26 mm under the wheel, above the notes block (Y0 + 98)
+    s = fit_scale(2 * R + max(w["rim"], w["hub"]) + 300, 2 * R, A2[0] - 120, A2[1] - 5 - 48 - 26 - (Y0 + 98))
     doc = new_doc(s, A2)
     S = S2(doc, s, rec)
     cy = S.top - 48 - R * s

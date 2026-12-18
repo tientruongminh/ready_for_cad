@@ -42,10 +42,13 @@ def test_out_of_range_is_refused(bad):
         design(b)
 
 
-@pytest.mark.parametrize("b", [{"feed_mm": 350, "capacity_tph": 90, "css_mm": 60}, {"feed_mm": 700, "capacity_tph": 400, "css_mm": 130}])
-def test_other_sizes_pass_every_check(b):
-    r = design(J1 | b)
+# small, large and hard rock: each size moves the drawing scales and the layout, so the files are checked too
+@pytest.mark.parametrize("b", [{"feed_mm": 350, "capacity_tph": 90, "css_mm": 60}, {"feed_mm": 700, "capacity_tph": 400, "css_mm": 130},
+                               {"feed_mm": 600, "capacity_tph": 300, "css_mm": 110, "wi_kwh_t": 18, "life_h": 50000}])
+def test_other_sizes_pass_every_check(b, tmp_path):
+    r = run(json.dumps(J1 | b), tmp_path)
     assert all(c["ok"] for c in r["checks"])
+    assert [(c["file"], c["name"], c["detail"]) for c in r["file_checks"] if not c["ok"]] == []
 
 
 def test_linkage_parts_never_overlap_over_a_turn():

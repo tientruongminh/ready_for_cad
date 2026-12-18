@@ -514,7 +514,7 @@ def _layout(r, b, pin):
                   "grooves": z, "sheave_w": sb, "bore_dev": list(t.h7(d_fw))}
     g["pulley"] = {"D": D1, "w": sb, "bore": dm, "y": yf}
     g["toggle_seat"] = {"hs": hs, "hb": hb}
-    size = {"length": round(mx + 1.3 * Rm + tl + tf, 1), "width": round(2 * yf + max(j["rim"], hub, sb), 1), "height": round(O[1] + D2 / 2 + 6 - zg, 1)}
+    size = {"length": round(mx + 1.3 * Rm + tl + tf, 1), "width": round(2 * yf + max(j["rim"], hub, sb), 1), "height": round(O[1] + D2 / 2 + max(6, t.GROOVE["belt_h"] / 2) - zg, 1)}  # the belts ride 1 mm proud of the rim
     g["size"], g["x0"] = size, -tl - tf
     for k, n in (("length", "Overall length"), ("width", "Overall width"), ("height", "Overall height")):
         r.put("Frame", "size_" + k[0], n, size[k], "mm", "layout, motor and wheels included")
