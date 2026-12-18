@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>ready_for_cad: jaw crusher</title>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.min.js"}}</script>
+<style>
+:root{color-scheme:light;--ink:#1b2430;--line:#c9cfd8;--blue:#17508f;--hot:#c2410c}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:#f4f5f7}
+main{max-width:1500px;margin:auto;padding:24px 20px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}p{margin:0 0 12px;max-width:72ch}
+textarea{width:100%;padding:10px 12px;font:inherit;border:1px solid #8f99a8;border-radius:6px;resize:vertical}
+#b{min-height:96px}
+button{font:inherit;font-weight:600;padding:9px 18px;border:0;border-radius:6px;background:var(--blue);color:#fff;cursor:pointer}
+button:disabled{background:#8290a3;cursor:default}
+button.q{font-weight:400;background:#fff;color:var(--ink);border:1px solid var(--line);padding:5px 11px;font-size:14px}
+button.q[aria-pressed=true]{background:#e3edf8;border-color:var(--blue);color:#0d3a6b}
+button.go{background:var(--hot);color:#fff;border-color:var(--hot);font-weight:600}
+button.go[aria-pressed=true]{background:#7c2d12;border-color:#7c2d12;color:#fff}
+:focus-visible{outline:3px solid #f0a202;outline-offset:1px}
+#state{margin:10px 0;min-height:24px}.bad{color:#a4161a;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.bar>span{font-size:14px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+#view{position:relative;background:#fff;border:1px solid var(--line);aspect-ratio:420/297;overflow:hidden;touch-action:none;cursor:grab}
+#view svg{width:100%;height:100%;display:block}
+#view canvas{display:block;width:100%;height:100%}
+.l{fill:none;stroke:#14171c;stroke-linecap:round;stroke-linejoin:round}.f{fill:#14171c}.h{fill:transparent}
+#view g[data-part]{cursor:pointer}
+.hot .l{stroke:#2f7ccb}.hot .f{fill:#2f7ccb}.on .l{stroke:var(--hot)}.on .f{fill:var(--hot)}.on>.h:only-child{fill:#f9731626}
+#hud{position:absolute;left:12px;top:12px;background:#0f172ae0;color:#e2e8f0;border-radius:8px;padding:10px 12px;font:13px/1.45 ui-monospace,Menlo,monospace;pointer-events:none;min-width:250px}
+#hud b{color:#fdba74;font-weight:600}#hud .big{font-size:24px;color:#fff;font-weight:600}#hud svg{display:block;margin-top:6px}
+#hud .k{color:#94a3b8}
+aside{display:flex;flex-direction:column;gap:20px}
+#log{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:#dbe8f6;border-radius:8px;padding:7px 12px;max-width:90%}.ai{max-width:100%}.ai.bad{font-weight:400}
+.warn{background:#fff1c9;padding:4px 8px;display:block;margin-top:6px;font-size:14px}
+nav{display:flex;gap:16px;flex-wrap:wrap}a{color:var(--blue)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}td,th{text-align:left;padding:6px 9px;border-bottom:1px solid #dfe3e9;vertical-align:top}
+mark{background:#ffe9ad;padding:0 4px}details{margin-top:18px}summary{cursor:pointer;font-weight:600;font-size:17px;margin-bottom:8px}
+@media(max-width:980px){.work{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#hud{transition:none}}
+</style>
+<main><h1>Single-toggle jaw crusher</h1>
+<p>Enter a brief with the largest feed lump, capacity, closed side setting, rock hardness and bearing life. You get the crushing chamber, linkage, eccentric shaft, bearings, flywheels, belt drive and frame: four drawings, a 3D model that runs on the calculated linkage, and a calculation report. Click a part to see how it was sized, or send a message to change the design.</p>
+<form id="new"><label for="b">Brief</label><textarea id="b" required>Primary jaw crusher for a granite quarry (example data). Largest feed lumps 560 mm, 250 tonnes per hour, closed side setting 100 mm, Bond work index 14 kWh/t, bearing life 40000 hours.</textarea>
+<button>Design</button></form><div id="state" role="status"></div>
+<section id="r" hidden>
+<div class="bar" id="vers" aria-label="Versions"></div>
+<div class="work"><div>
+<div class="bar" id="tabs" aria-label="Choose view"></div>
+<div id="view"></div>
+<div class="bar" style="margin-top:8px"><button class="q" id="in" type="button">Zoom in</button><button class="q" id="outz" type="button">Zoom out</button><button class="q" id="fit" type="button">Fit</button>
+<span id="ctl" hidden><button class="q go" id="run" type="button" aria-pressed="false">Run machine</button> <button class="q" id="spd" type="button">Speed 1/10</button> <button class="q" id="exp" type="button" aria-pressed="false">Explode</button> <button class="q" id="open" type="button" aria-pressed="false">Cutaway</button> <button class="q" id="orb" type="button" aria-pressed="false">Orbit</button></span></div>
+<div class="bar" id="parts" aria-label="Choose part"></div>
+<nav id="f"></nav>
+<details><summary>File checks</summary><div class="wrap"><table id="fc"></table></div></details>
+<details><summary>Strength and process checks</summary><div class="wrap"><table id="c"></table></div></details>
+<details><summary>All calculation steps</summary><div class="wrap"><table id="v"></table></div></details>
+</div><aside>
+<section><h2>Change or ask about the design</h2><div id="log" role="log"></div>
+<form id="chat"><label for="m" id="ml">Message</label><textarea id="m" rows="2" required placeholder="For example: use a 1600 mm flywheel"></textarea><button>Send</button></form></section>
+<section><h2 id="pn">Selected part</h2><p id="ph">Click a part or dimension on a drawing, or a solid in the 3D model.</p><div class="wrap"><table id="pi"></table></div></section>
+</aside></div></section></main>
+<script>
+const $=i=>document.getElementById(i),n=x=>typeof x=='number'?x.toLocaleString('en',{maximumFractionDigits:Math.abs(x)>=1000?0:Math.abs(x)>=1?2:3,useGrouping:false}):x
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const rows=(t,head,data)=>{t.replaceChildren();for(const[r,tag]of[[head,'th'],...data.map(d=>[d,'td'])]){const tr=t.insertRow();for(const c of r){const e=el(tag);if(c&&c.assumed)e.append(el('mark','','assumed'),' '+c.text);else e.textContent=c;tr.append(e)}}}
+const val=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.assumed?{assumed:1,text:x.how}:x.how],chk=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.sense+' '+(n(x.limit)+' '+x.unit).trim(),x.ok?'Pass':'Fail']
+const TABS={'3d':'3D model (runs)',arrangement:'General arrangement',kinematics:'Kinematics',shaft:'Eccentric shaft',wheel:'Flywheel and sheave'}
+const DL={shaft:'eccentric-shaft',wheel:'flywheel-sheave',kinematics:'kinematics',arrangement:'general-arrangement'}
+const ROLE={ecc:'Eccentric journal',collar:'Shoulder',main:'Main bearing journal',neck:'Neck',seat:'Wheel seat'}
+let vs=[],cur=-1,part=null,hist=[],box,full,tab='3d',gl=null,turn=0,busy=false
+const post=async(u,b)=>{const q=await fetch(u,{method:'POST',body:b}),d=await q.json();if(!q.ok)throw Error(d.error);return d}
+const lock=b=>{busy=b;for(const x of document.querySelectorAll('form button,#vers button'))x.disabled=b}
+
+// the same four-bar as kin.py: crank O-E (eccentric), coupler E-T (pitman), rocker B-T (toggle plate); plane x-z of the drawings
+function pose(L,th){const E=[L.O[0]+L.e*Math.cos(th),L.O[1]+L.e*Math.sin(th)],dx=L.B[0]-E[0],dz=L.B[1]-E[1],d=Math.hypot(dx,dz)
+const a=(L.lp*L.lp-L.lt*L.lt+d*d)/(2*d),h=Math.sqrt(Math.max(L.lp*L.lp-a*a,0)),px=E[0]+a*dx/d,pz=E[1]+a*dz/d,far=p=>Math.hypot(p[0]-L.T0[0],p[1]-L.T0[1])
+const c=[[px-h*dz/d,pz+h*dx/d],[px+h*dz/d,pz-h*dx/d]],T=far(c[0])<=far(c[1])?c[0]:c[1]
+return{E,T,phi:Math.atan2(T[1]-E[1],T[0]-E[0])-Math.atan2(L.T0[1]-L.E0[1],L.T0[0]-L.E0[0])}}
+const move=(L,p,E,phi)=>{const x=p[0]-L.E0[0],z=p[1]-L.E0[1],c=Math.cos(phi),s=Math.sin(phi);return[E[0]+c*x-s*z,E[1]+s*x+c*z]}
+
+async function show(i){cur=i;const r=vs[i].record
+$('vers').replaceChildren(el('span','','Version:'),...vs.map((v,k)=>{const b=el('button','q',String(k+1));b.type='button';b.setAttribute('aria-pressed',k==i);b.onclick=()=>show(k).catch(e=>say(0,e.message));return b}))
+const bad=r.file_checks.filter(x=>!x.ok).length;$('state').className=bad?'bad':'';$('state').textContent=bad?bad+' file checks failed. Do not use this set of files.':`Version ${i+1}: ${r.checks.length} engineering checks and ${r.file_checks.length} file checks passed.`
+rows($('fc'),['File','Check','Result','Detail'],r.file_checks.map(x=>[x.file,x.name,x.ok?'Pass':'Fail',x.detail]))
+rows($('c'),['Check','Calculated','Limit','Result'],r.checks.map(chk));rows($('v'),['Quantity','Value','Method, source'],Object.values(r.values).map(val))
+$('r').hidden=false;await view(tab,true)}
+
+async function view(t,keep){const my=++turn,{id,record:r}=vs[cur],u='/files/'+id+'/',is3=t=='3d';let found
+$('tabs').replaceChildren(...Object.entries(TABS).map(([k,n])=>{const b=el('button','q',n);b.type='button';b.setAttribute('aria-pressed',k==t);b.onclick=()=>view(k).catch(e=>say(0,e.message));return b}))
+$('f').replaceChildren(...[...(is3?[['jaw-crusher.step','STEP model'],['jaw-crusher.glb','GLB model']]:[[t+'.pdf','PDF drawing'],[t+'.dxf','DXF drawing']]),['calculation-report.docx','Word report'],['record.json','JSON design record']].map(([f,n])=>{const a=el('a','',n);a.href=u+f;a.download=f.replace(/^[^.]+/,s=>DL[s]||s);return a}))
+$('ctl').hidden=!is3;if(!is3&&gl)gl.stop()
+if(is3){if(!gl)gl=await solid();if(my!=turn)return;const fresh=await gl.load(u+'jaw-crusher.glb',r,keep&&tab==t);if(my!=turn)return;V.replaceChildren(gl.canvas,gl.hud);gl.size();found=gl.parts();if(fresh)gl.start()}
+else{const q=await fetch(u+t+'.svg');if(!q.ok)throw Error('could not load the drawing');const svg=await q.text();if(my!=turn)return
+V.innerHTML=svg;const f=V.querySelector('svg').getAttribute('viewBox').split(' ').map(Number);if(!keep||tab!=t||!box||f[2]!=full[2])box=[...f];full=f;zoom();found=new Set([...V.querySelectorAll('g[data-part]')].map(g=>g.dataset.part))}
+tab=t
+$('parts').replaceChildren(...Object.entries(r.parts).filter(([k])=>k!='sheet'&&found.has(k)).map(([k,p])=>{const b=el('button','q',p.name);b.type='button';b.dataset.p=k;b.onclick=()=>pick(part==k?null:k);return b}))
+pick(part)}
+
+async function solid(){const[T,{GLTFLoader},{OrbitControls}]=await Promise.all([import('three'),import('/three/loaders/GLTFLoader.js'),import('/three/controls/OrbitControls.js')])
+const R=new T.WebGLRenderer({antialias:true}),S=new T.Scene,C=new T.PerspectiveCamera(35,420/297,1,40000),O=new OrbitControls(C,R.domElement),ray=new T.Raycaster
+S.background=new T.Color(0xffffff);S.add(new T.HemisphereLight(0xffffff,0x9aa3ad,2.2));const sun=new T.DirectionalLight(0xffffff,2);C.add(sun);sun.position.set(.6,1,.5);S.add(C)
+R.setPixelRatio(Math.min(2,devicePixelRatio));const ink=new T.LineBasicMaterial({color:0x14171c,transparent:true,opacity:.45});let root=null,meshes=[],nodes=[],url='',bare=false,rec=null
+let th=0,speed=.1,running=false,spread=0,want=0,last=0
+const hud=el('div');hud.id='hud';hud.hidden=true
+let looping=false;const draw=()=>R.render(S,C);O.addEventListener('change',()=>{if(!looping)draw()})
+const size=()=>{const w=V.clientWidth,h=V.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();draw()}
+const fit=()=>{const b=new T.Box3().setFromObject(root),c=b.getCenter(new T.Vector3),r=b.getSize(new T.Vector3).length()/2;O.target.copy(c);C.position.copy(c).add(new T.Vector3(.55,.32,1).setLength(r/Math.sin(C.fov*Math.PI/360)*.9));C.near=r/50;C.far=r*20;C.updateProjectionMatrix();O.update();draw()}
+const shell=['frame','cheeks','housings','flywheel','brg_main'],cover=()=>{for(const m of meshes)m.visible=!(bare&&shell.includes(m.userData.part));$('open').setAttribute('aria-pressed',bare);draw()}
+// rigid moves in the drawing plane (x, z) of the part's parent, which holds the model in CAD millimetres
+const M=()=>new T.Matrix4(),tr=(x,z)=>M().makeTranslation(x,0,z),turnAt=(p,a)=>tr(p[0],p[1]).multiply(M().makeRotationY(-a)).multiply(tr(-p[0],-p[1]))
+function place(){if(!rec)return;const L=rec.kin,{E,T:Tp,phi}=pose(L,th),A=L.anchor,P0=L.rod,P=move(L,P0,E,phi),g=rec.geo
+const dAng=Math.atan2(P[1]-A[1],P[0]-A[0])-Math.atan2(P0[1]-A[1],P0[0]-A[0]),slide=Math.hypot(P[0]-A[0],P[1]-A[1])-Math.hypot(P0[0]-A[0],P0[1]-A[1])
+const pit=tr(E[0],E[1]).multiply(M().makeRotationY(-phi)).multiply(tr(-L.E0[0],-L.E0[1]))
+const tog=turnAt(L.B,Math.atan2(Tp[1]-L.B[1],Tp[0]-L.B[0])-Math.atan2(L.T0[1]-L.B[1],L.T0[0]-L.B[0]))
+const rod=tr(A[0],A[1]).multiply(M().makeRotationY(-dAng)).multiply(tr(-slide,0)).multiply(tr(-A[0],-A[1]))
+const sl=g.spring.len,spring=tr(A[0],A[1]).multiply(M().makeRotationY(-dAng)).multiply(M().makeScale((sl-slide)/sl,1,1)).multiply(tr(-A[0],-A[1]))
+const crank=turnAt(L.O,th),pul=turnAt([g.motor.x,g.motor.z],th*L.ratio)
+for(const q of nodes){let m
+if(['ecc_shaft','keys','flywheel','sheave'].includes(q.part))m=crank;else if(['pitman','swing_jaw','brg_pitman'].includes(q.part))m=pit;else if(q.part=='toggle')m=tog;else if(q.part=='pulley')m=pul
+else if(q.part=='tension')m=q.name.startsWith('Tension spring')?spring:rod;else m=M()
+const k=spread;q.node.matrix.copy(M().makeTranslation(q.off.x*k,q.off.y*k,q.off.z*k).multiply(m).multiply(q.m0));q.node.matrixWorldNeedsUpdate=true}
+const F=L.face,b=move(L,F[0],E,phi),t=move(L,F[1],E,phi),gap=b[0],deg=(th*180/Math.PI)%360,nip=Math.atan2(t[0]-b[0],t[1]-b[1])*180/Math.PI
+const cv=L.curve,lo=Math.min(...cv.map(c=>c[1])),hi=Math.max(...cv.map(c=>c[1])),W=236,H=58,y=v=>H-4-(v-lo)/(hi-lo||1)*(H-8)
+hud.innerHTML=`<div class="k">DISCHARGE GAP</div><div class="big">${gap.toFixed(1)} mm</div><div><span class="k">crank</span> <b>${deg.toFixed(0).padStart(3,' ')}°</b>  <span class="k">nip</span> <b>${nip.toFixed(1)}°</b>  <span class="k">shaft</span> <b>${n(L.n)} rpm</b></div>`+
+`<svg width="${W}" height="${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="#1e293b" rx="4"/><polyline fill="none" stroke="#64748b" stroke-width="1.5" points="${cv.map(c=>(c[0]/360*W).toFixed(1)+','+y(c[1]).toFixed(1)).join(' ')}"/>`+
+`<circle cx="${(deg/360*W).toFixed(1)}" cy="${y(gap).toFixed(1)}" r="4.5" fill="#fb923c"/><text x="4" y="12" fill="#94a3b8" font-size="10">${n(hi)}</text><text x="4" y="${H-4}" fill="#94a3b8" font-size="10">${n(lo)}</text></svg><div class="k">same linkage as the drawings and report</div>`}
+function tick(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now
+if(running)th=(th+dt*speed*rec.kin.n/60*2*Math.PI)%(2*Math.PI)
+if(Math.abs(spread-want)>1e-3)spread+=(want-spread)*Math.min(1,dt*4);else spread=want
+place();O.update();draw();if(!running&&spread==want&&!O.autoRotate){R.setAnimationLoop(null);looping=false;last=0}}
+const loop=()=>{if(!looping){looping=true;R.setAnimationLoop(tick)}}
+let down=null;R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY])
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;const b=R.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),C);const h=ray.intersectObjects(meshes.filter(m=>m.visible),false)[0];pick(h?h.object.userData.part:null)})
+addEventListener('resize',()=>{if(tab=='3d')size()})
+const set=(b,v)=>$(b).setAttribute('aria-pressed',v)
+return{canvas:R.domElement,hud,size,fit,parts:()=>new Set(meshes.map(m=>m.userData.part)),
+zoom:k=>{C.position.sub(O.target).multiplyScalar(k).add(O.target);O.update();draw()},toggle:()=>{bare=!bare;cover()},
+start(){running=!matchMedia('(prefers-reduced-motion: reduce)').matches;set('run',running);$('run').textContent=running?'Stop machine':'Run machine';hud.hidden=false;place();loop()},
+stop(){running=false;O.autoRotate=false;set('run',false);set('orb',false);$('run').textContent='Run machine';R.setAnimationLoop(null);looping=false;last=0},
+run(){running=!running;set('run',running);$('run').textContent=running?'Stop machine':'Run machine';hud.hidden=false;loop()},
+speed(){speed=speed==.1?.25:speed==.25?1:.1;$('spd').textContent='Speed '+(speed==1?'real':speed==.25?'1/4':'1/10');loop()},
+explode(){want=want?0:1;set('exp',!!want);loop()},orbit(){O.autoRotate=!O.autoRotate;O.autoRotateSpeed=1.2;set('orb',O.autoRotate);loop()},
+mark:p=>{for(const m of meshes){m.material.emissive.setHex(p&&m.userData.part==p?0xc2410c:0);m.material.emissiveIntensity=.75}draw()},
+async load(u,r,keep){rec=r;if(u==url){place();draw();return false}const first=!root;const g=await new GLTFLoader().loadAsync(u);if(root){S.remove(root);for(const m of meshes){m.children[0].geometry.dispose();m.geometry.dispose();m.material.dispose()}}
+root=g.scene;url=u;meshes=[];nodes=[];root.traverse(o=>{const nm=o.userData.name||'';if(nm.split('|').length==3&&!nodes.some(q=>q.node==o)){o.updateMatrix();nodes.push({node:o,part:nm.split('|')[1],name:nm.split('|')[2],m0:o.matrix.clone()});o.matrixAutoUpdate=false}
+if(!o.isMesh)return;let p=o;while(p&&(p.userData.name||'').split('|').length!=3)p=p.parent;o.userData.part=p?p.userData.name.split('|')[1]:'';o.material=o.material.clone();o.material.metalness=.3;o.material.roughness=.5;meshes.push(o)})
+for(const m of meshes)m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry,25),ink));S.add(root);root.updateMatrixWorld(true)
+// explode direction: from the machine centre to each part, wide across the frame, less along it
+const mid=new T.Box3().setFromObject(root).getCenter(new T.Vector3)
+for(const q of nodes){const c=new T.Box3().setFromObject(q.node).getCenter(new T.Vector3);q.node.parent.worldToLocal(c);const loc=q.node.parent.worldToLocal(mid.clone());
+q.off=new T.Vector3((c.x-loc.x)*.45,(c.y-loc.y)*1.25,(c.z-loc.z)*.35)}
+th=0;spread=0;want=0;set('exp',false);C.aspect=V.clientWidth/V.clientHeight;if(!keep||first)fit();cover();place();draw();return true}}}
+
+function pick(p){part=p;const r=vs[cur].record;mark('on',p);for(const b of $('parts').children)b.setAttribute('aria-pressed',b.dataset.p==p)
+$('ph').hidden=!!p;$('pi').replaceChildren();$('pn').textContent=p?r.parts[p].name:'Selected part';$('ml').textContent=p?'Message about: '+r.parts[p].name:'Message';if(!p)return
+const d=[],mm=x=>n(x)+' mm',g=r.geo,w=g.wheel
+if(p=='ecc_shaft')for(const s of g.shaft)d.push([ROLE[s.role],'Ø'+n(s.d)+s.fit+' × '+mm(s.l),s.dev?'deviations +'+s.dev.map(n).join(' / +'):'free diameter'])
+if(p=='keys')d.push(['Key b × h × l',`${g.key.b} × ${g.key.h} × ${g.key.l}`,'two keys at 180° on each wheel seat'],['Keyway depth t1',mm(g.key.t1),'from table'])
+if(p=='flywheel'||p=='sheave')d.push(['Outside diameter',mm(w.D+12),'pitch diameter + 2 × 6'],['Rim',`${w.rim} mm wide, ${w.tr} mm deep`,'layout from the inertia needed'],['Hub',`Ø${n(2*w.hub_r)} × ${w.hub} mm, bore Ø${w.bore}H7`,'hub 1.8 × bore'],['Web',`${w.web} mm, ${w.holes[0]} holes Ø${n(w.holes[1])}`,'lightening'])
+if(p=='pitman'||p=='swing_jaw'||p=='toggle')d.push(['Linkage',`crank ${n(r.kin.e)}, pitman ${n(r.kin.lp)}, toggle ${r.kin.lt} mm`,'four-bar; the 3D model runs on it'])
+for(const b of r.bom)if(b.part==p)d.push([b.name,b.qty+' off',b.material||'bought-out'])
+const P=r.parts[p];d.push(...P.values.map(x=>val(r.values[x])),...r.checks.filter(x=>P.checks.includes(x.name)).map(chk).map(x=>[x[0],x[1],'required '+x[2]+': '+x[3].toLowerCase()]))
+if(d.length)rows($('pi'),['Quantity','Value','Method, source'],d)}
+const mark=(c,p)=>{if(tab=='3d'){if(c=='on'&&gl)gl.mark(p);return}for(const g of $('view').querySelectorAll('g[data-part]'))g.classList.toggle(c,!!p&&g.dataset.part==p)}
+
+const V=$('view'),zoom=()=>{const s=V.querySelector('svg');if(s)s.setAttribute('viewBox',box.join(' '))}
+const scale=(k,fx=.5,fy=.5)=>{if(tab=='3d')return gl.zoom(k);const w=Math.min(full[2]*2,Math.max(20,box[2]*k)),h=w*full[3]/full[2];box=[box[0]+(box[2]-w)*fx,box[1]+(box[3]-h)*fy,w,h];zoom()}
+$('in').onclick=()=>scale(1/1.4);$('outz').onclick=()=>scale(1.4);$('fit').onclick=()=>{if(tab=='3d')return gl.fit();box=[...full];zoom()}
+$('open').onclick=()=>gl.toggle();$('run').onclick=()=>gl.run();$('spd').onclick=()=>gl.speed();$('exp').onclick=()=>gl.explode();$('orb').onclick=()=>gl.orbit()
+V.addEventListener('wheel',e=>{if(tab=='3d')return;e.preventDefault();const r=V.getBoundingClientRect();scale(Math.exp(e.deltaY*.0015),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false})
+let drag=null;const at=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('g[data-part]')?.dataset.part
+V.onpointerdown=e=>{if(tab=='3d')return;drag={x:e.clientX,y:e.clientY,b:[...box],m:false};V.setPointerCapture(e.pointerId)}
+V.onpointermove=e=>{if(tab=='3d')return;if(!drag)return mark('hot',at(e));const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.m=true;if(drag.m){const k=box[2]/V.clientWidth;box=[drag.b[0]-dx*k,drag.b[1]-dy*k,box[2],box[3]];zoom()}}
+V.onpointerup=e=>{const d=drag;drag=null;if(d&&!d.m)pick(at(e)||null)};V.onpointercancel=()=>drag=null;V.onpointerleave=()=>{if(tab!='3d')mark('hot',null)}
+
+const say=(me,t)=>{const d=el('div',me?'me':'ai',t);$('log').append(d);d.scrollIntoView({block:'nearest'});return d}
+$('new').onsubmit=async e=>{e.preventDefault();if(busy)return;lock(true);$('r').hidden=true;$('state').className='';$('state').textContent='Reading the brief, sizing the chamber, linkage, shaft and drive, drawing and building the 3D model, about a minute…'
+try{const d=await post('/jaw/run',$('b').value);vs=[d];part=null;hist=[];box=null;tab='3d';$('log').replaceChildren();await show(0)}catch(x){$('state').className='bad';$('state').textContent='Stopped: '+x.message}lock(false)}
+$('chat').onsubmit=async e=>{e.preventDefault();const t=$('m').value.trim();if(busy||!t)return;lock(true);say(1,t);const w=say(0,'Working…');let a
+try{const d=await post('/chat',JSON.stringify({id:vs[cur].id,message:t,part,history:hist}));$('m').value=''
+if(d.record){const from=cur+1;vs.push(d);await show(vs.length-1);const c=d.record.log.at(-1).changes;w.textContent=`Created version ${vs.length} from version ${from}.`;const tb=el('table');rows(tb,['Change','Before','After'],c);const wr=el('div','wrap');wr.append(tb);w.append(wr);if(d.record.file_checks.some(x=>!x.ok))w.append(el('span','warn','This version failed the file checks. Do not use this set of files.'));a='Changed: '+c.map(x=>`${x[0]} ${x[1]} → ${x[2]}`).join('; ')}
+else{w.textContent=a=d.reply;if(d.unverified.length)w.append(el('span','warn','Numbers not found in the design record, please check: '+d.unverified.join('; ')))}}
+catch(x){a='Not changed: '+x.message;w.textContent=a+(vs.length?'. The current design is kept.':'');w.classList.add('bad')}
+hist.push({role:'user',text:t.slice(0,600)},{role:'assistant',text:a.slice(0,600)});hist=hist.slice(-8);w.scrollIntoView({block:'nearest'});lock(false)}
+$('m').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('chat').requestSubmit()}}
+</script></html>

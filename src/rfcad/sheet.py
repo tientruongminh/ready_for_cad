@@ -338,7 +338,7 @@ class Sheet:
                 "5. Remove burrs and break sharp edges; apply rust preventive after machining.")):
             self.text(n, (x, y - 8 - i * 6), 3)
 
-    def title(self, name, material, mass, page):
+    def title(self, name, material, mass, page, machine="Single-stage spur gear reducer"):
         box = lambda x, y, w, h: self.m.add_lwpolyline([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], close=True, dxfattribs={"layer": FRAME})
         box(X0, Y0, self.right - X0, self.top - Y0)
         x, y = self.right - 180, Y0
@@ -351,7 +351,7 @@ class Sheet:
         t("Date", 12.5, 15, 3)
         t("ready_for_cad", 30, 5, 3)
         t(name, 97.5, 28, 7 if len(name) < 12 else 5)
-        t("Single-stage spur gear reducer", 97.5, 16, 3)
+        t(machine, 97.5, 16, 3)
         t(material, 97.5, 5)
         t(f"Scale {scale_name(self.s)}", 157.5, 32.5)
         t(f"{fnum(mass, 2)} kg" if mass else "Mass: see part drawings", 157.5, 17.5, 3.5 if mass else 2.5)
