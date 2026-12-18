@@ -66,7 +66,7 @@ const val=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.assumed?{assumed:1,text:x.
 const TABS={'3d':'3D model (runs)',arrangement:'General arrangement',kinematics:'Kinematics',shaft:'Eccentric shaft',wheel:'Flywheel and sheave'}
 const DL={shaft:'eccentric-shaft',wheel:'flywheel-sheave',kinematics:'kinematics',arrangement:'general-arrangement'}
 const ROLE={ecc:'Eccentric journal',collar:'Shoulder',main:'Main bearing journal',neck:'Neck',seat:'Wheel seat'}
-let vs=[],cur=-1,part=null,hist=[],box,full,tab='3d',gl=null,turn=0,busy=false
+let FILES='/files/',vs=[],cur=-1,part=null,hist=[],box,full,tab='3d',gl=null,turn=0,busy=false
 const post=async(u,b)=>{const q=await fetch(u,{method:'POST',body:b}),d=await q.json();if(!q.ok)throw Error(d.error);return d}
 const lock=b=>{busy=b;for(const x of document.querySelectorAll('form button,#vers button'))x.disabled=b}
 
@@ -84,7 +84,7 @@ rows($('fc'),['File','Check','Result','Detail'],r.file_checks.map(x=>[x.file,x.n
 rows($('c'),['Check','Calculated','Limit','Result'],r.checks.map(chk));rows($('v'),['Quantity','Value','Method, source'],Object.values(r.values).map(val))
 $('r').hidden=false;await view(tab,true)}
 
-async function view(t,keep){const my=++turn,{id,record:r}=vs[cur],u='/files/'+id+'/',is3=t=='3d';let found
+async function view(t,keep){const my=++turn,{id,record:r}=vs[cur],u=FILES+id+'/',is3=t=='3d';let found
 $('tabs').replaceChildren(...Object.entries(TABS).map(([k,n])=>{const b=el('button','q',n);b.type='button';b.setAttribute('aria-pressed',k==t);b.onclick=()=>view(k).catch(e=>say(0,e.message));return b}))
 $('f').replaceChildren(...[...(is3?[['jaw-crusher.step','STEP model'],['jaw-crusher.glb','GLB model']]:[[t+'.pdf','PDF drawing'],[t+'.dxf','DXF drawing']]),['calculation-report.docx','Word report'],['record.json','JSON design record']].map(([f,n])=>{const a=el('a','',n);a.href=u+f;a.download=f.replace(/^[^.]+/,s=>DL[s]||s);return a}))
 $('ctl').hidden=!is3;if(!is3&&gl)gl.stop()
@@ -182,4 +182,12 @@ else{w.textContent=a=d.reply;if(d.unverified.length)w.append(el('span','warn','N
 catch(x){a='Not changed: '+x.message;w.textContent=a+(vs.length?'. The current design is kept.':'');w.classList.add('bad')}
 hist.push({role:'user',text:t.slice(0,600)},{role:'assistant',text:a.slice(0,600)});hist=hist.slice(-8);w.scrollIntoView({block:'nearest'});lock(false)}
 $('m').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('chat').requestSubmit()}}
+// recorded mode (the public site has no CAD kernel and no model): Design and Send replay one stored run and its one change; nothing is computed in the browser
+if(window.RECORDED){FILES=RECORDED+'files/';const D=fetch(RECORDED+'run.json').then(q=>{if(!q.ok)throw Error('could not load the recorded run');return q.json()})
+const note=el('p','warn','Recorded run.')
+$('new').after(note);for(const t of['b','m'])$(t).readOnly=true
+D.then(d=>{$('b').value=d.brief;$('m').value=d.message;note.textContent=`Recorded run. Design and Send replay one stored design and one change, made on a laptop in ${d.seconds_run} s and ${d.seconds_chat} s. To design your own crusher, run ready_for_cad from GitHub.`}).catch(x=>{$('state').className='bad';$('state').textContent=x.message})
+$('new').onsubmit=async e=>{e.preventDefault();if(busy)return;lock(true);try{const d=await D;vs=[d.versions[0]];part=null;box=null;tab='3d';$('log').replaceChildren();await show(0)}catch(x){$('state').className='bad';$('state').textContent='Stopped: '+x.message}lock(false)}
+$('chat').onsubmit=async e=>{e.preventDefault();if(busy||!vs.length)return;const d=await D;if(vs.length>1)return show(1);lock(true);say(1,d.message);const w=say(0,'');vs.push(d.versions[1]);await show(1)
+const c=d.versions[1].record.log.at(-1).changes;w.textContent='Created version 2 from version 1.';const tb=el('table');rows(tb,['Change','Before','After'],c);const wr=el('div','wrap');wr.append(tb);w.append(wr);w.scrollIntoView({block:'nearest'});lock(false)}}
 </script></html>

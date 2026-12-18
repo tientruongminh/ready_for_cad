@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import Cookie, Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -360,5 +360,16 @@ def desk_page():
     return FileResponse(HERE / "web" / "desk.html")
 
 
+# the jaw crusher designer in recorded mode: the same page replays one stored run from SITE/crusher (built by rfcad.jaw.showcase)
+JAW = (HERE.parent / "jaw" / "page.html").read_text().replace("<script type=\"importmap\">", "<script>window.RECORDED='/crusher/'</script><script type=\"importmap\">", 1)
+
+
+@app.get("/crusher")
+def crusher_page():
+    return HTMLResponse(JAW)
+
+
+if (SITE / "crusher").is_dir():
+    app.mount("/crusher", StaticFiles(directory=SITE / "crusher"))
 app.mount("/three", StaticFiles(directory=HERE.parent / "vendor" / "three"))
 app.mount("/", StaticFiles(directory=HERE / "web", html=True))
