@@ -1,7 +1,7 @@
 """Detail sheet of the wheel (A3): axial section, hub bore view, gear data."""
 from math import asin, cos, pi, tan
 
-from .sheet import AXIS, PART, THIN, Al, Sheet, new_doc, vn
+from .sheet import AXIS, PART, THIN, Al, Sheet, new_doc, fnum
 
 SCALES = [1, 0.5, 0.4, 0.25, 0.2]
 
@@ -29,11 +29,11 @@ def draw(rec, path):
         S.gear_table(325, 285, w["z"], w["m"], w["d"])
     with S.part("sheet"):
         x, y = 240, 100
-        S.text("YÊU CẦU KỸ THUẬT", (x + 45, y), 5)
-        for i, n in enumerate((f"1. Vật liệu: {w['material'].replace('Thép', 'thép')}, tôi cải thiện đạt độ rắn {S.hard()}.", "2. Dung sai kích thước không chỉ dẫn: ±IT14/2.",
-                               f"3. Vát mép không chỉ dẫn {vn(w['chamfer'])}×45°; góc lượn đúc, rèn R3.", "4. Bề mặt không chỉ dẫn độ nhám: Ra 6,3.", "5. Làm sạch bavia, cạnh sắc.")):
+        S.text("TECHNICAL REQUIREMENTS", (x + 30, y), 5)
+        for i, n in enumerate((f"1. Material: {w['material']}, quenched and tempered to {S.hard()}.", "2. Untoleranced dimensions: ±IT14/2.",
+                               f"3. Unspecified chamfers {fnum(w['chamfer'])}×45°; forging radii R3.", "4. Surface roughness unless stated: Ra 6.3.", "5. Remove burrs and break sharp edges.")):
             S.text(n, (x, y - 8 - i * 6), 3)
-        S.title("BÁNH RĂNG LỚN", w["material"], w["mass_kg"], 3)
+        S.title("GEAR WHEEL", w["material"], w["mass_kg"], 3)
     doc.saveas(path)
     return doc
 
@@ -74,7 +74,7 @@ def _section(S, w, s):
         end = (cx + right + 24, cy - da * s - 4)
         S.line(at, end)
         S.line(end, (end[0] + 24, end[1]))
-        S.text(f"{w['holes']} lỗ Ø{w['hole_d']}", (end[0] + 2, end[1] + 1.2))
+        S.text(f"{w['holes']} holes Ø{w['hole_d']}", (end[0] + 2, end[1] + 1.2))
     S.line(P(h, -w["bore"] / 2), (cx + h * s + 10, cy - w["bore"] / 2 * s))
     if w["hub_l"] > w["b"]:
         v(h, w["hub_d"], right + 5)
@@ -82,8 +82,8 @@ def _section(S, w, s):
     S.hdim(P(-b, -da + c), P(b, -da + c), cy - da * s - 10)
     x, y = P(0, da)
     x += b * s * 0.6
-    S.frame(x, y + 24, y, "run", "0,05", "A")
-    S.rough(x + 6, y + 31, "Ra 3,2")
+    S.frame(x, y + 24, y, "run", "0.05", "A")
+    S.rough(x + 6, y + 31, "Ra 3.2")
     px, py = cx + h * s + 5, cy - w["bore"] / 2 * s  # datum A hangs on the bore extension line
     S.m.add_solid([(px - 1.6, py - 2.6), (px + 1.6, py - 2.6), (px, py)], dxfattribs={"layer": THIN})
     S.line((px, py - 2.6), (px, py - 5))
@@ -101,7 +101,7 @@ def _bore(S, w, s):
     R = w["hub_d"] / 2 * s + 5
     S.line((cx - R, cy), (cx + R, cy), AXIS)
     S.line((cx, cy - R), (cx, cy + R), AXIS)
-    S.text("Lỗ moay ơ", (cx, cy + R + 22), 5, Al.MIDDLE_CENTER)
+    S.text("Hub bore", (cx, cy + R + 22), 5, Al.MIDDLE_CENTER)
     S._dim((cx, cy - r), (cx, cy + r), (cx - R - 9, cy), 90, "%%c<>H7", w["bore_dev"], cy + r)
     S._dim((cx - hb, cy + top), (cx + hb, cy + top), (cx, cy + R + 5), 0, "<>Js9", w["key_dev"])
     S._dim((cx, cy - r), (cx + hb, cy + top), (cx + R + 9, cy), 90, "<>", w["depth_dev"])

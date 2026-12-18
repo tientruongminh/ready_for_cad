@@ -2,11 +2,11 @@
 from docx import Document
 from docx.shared import Cm, Pt
 
-from .sheet import vn
+from .sheet import fnum
 
 
 def fmt(v):
-    return str(v) if isinstance(v, int) else vn(v, 0 if abs(v) >= 1000 else 2 if abs(v) >= 1 else 3)
+    return str(v) if isinstance(v, int) else fnum(v, 0 if abs(v) >= 1000 else 2 if abs(v) >= 1 else 3)
 
 
 def table(doc, head, rows):
@@ -19,14 +19,14 @@ def table(doc, head, rows):
     doc.add_paragraph()
 
 
-ROLE = {"bearing_a": "Ngõng lắp ổ", "collar": "Vai trục", "gear": "Lắp bánh răng", "bearing_b": "Ngõng lắp ổ", "coupling": "Lắp khớp nối", "pinion": "Bánh răng liền trục", "collar_a": "Vai trục", "collar_b": "Vai trục"}
+ROLE = {"bearing_a": "Bearing seat", "collar": "Shoulder", "gear": "Wheel seat", "bearing_b": "Bearing seat", "coupling": "Coupling seat", "pinion": "Integral pinion", "collar_a": "Shoulder", "collar_b": "Shoulder"}
 
 
 def structure(doc, r, pre=""):
-    table(doc, ["Đoạn trục", "Đường kính", "Chiều dài"], [[ROLE[s["role"].removeprefix(pre)], f"Ø{fmt(s['d'])}" + (s["tol"]["fit"] if s["tol"] else ""), vn(s["l"], 2)] for s in r["shaft"]["steps"]])
-    table(doc, ["Then", "b × h × l", "Chiều sâu rãnh t1"], [[k["tag"], f"{k['b']} × {k['h']} × {k['l']}", fmt(k["t1"])] for k in r["shaft"]["keys"]])
+    table(doc, ["Shaft step", "Diameter", "Length"], [[ROLE[s["role"].removeprefix(pre)], f"Ø{fmt(s['d'])}" + (s["tol"]["fit"] if s["tol"] else ""), fnum(s["l"], 2)] for s in r["shaft"]["steps"]])
+    table(doc, ["Key", "b × h × l", "Keyway depth t1"], [[k["tag"], f"{k['b']} × {k['h']} × {k['l']}", fmt(k["t1"])] for k in r["shaft"]["keys"]])
     br = r["bearing"]
-    doc.add_paragraph(f"Ổ lăn: {br['name']} (d = {br['d']}, D = {br['D']}, B = {br['B']} mm, C = {fmt(br['C_kN'])} kN), hai ổ giống nhau.")
+    doc.add_paragraph(f"Bearings: {br['name']} (d = {br['d']}, D = {br['D']}, B = {br['B']} mm, C = {fmt(br['C_kN'])} kN), two identical bearings.")
 
 
 def write(rec, images, path):
@@ -36,42 +36,44 @@ def write(rec, images, path):
     doc.styles["Normal"].font.size = Pt(12)
     for s in doc.sections:
         s.left_margin, s.right_margin, s.top_margin, s.bottom_margin = Cm(2.5), Cm(2), Cm(2), Cm(2)
-    doc.add_heading("Thuyết minh tính toán: hộp giảm tốc một cấp bánh răng trụ", 0)
-    doc.add_heading("Đề bài", 1)
+    doc.add_heading("Calculation report: single-stage spur gear reducer", 0)
+    doc.add_heading("Brief", 1)
     doc.add_paragraph(rec["source"].strip())
     b = rec["brief"]
-    doc.add_paragraph("Trị số đang dùng để tính:")
-    table(doc, ["Đầu vào", "Giá trị"], [["Công suất trục ra", f"{fmt(b['p_out_kw'])} kW"], ["Số vòng quay động cơ", f"{fmt(b['n_in_rpm'])} v/ph"],
-                                         ["Tỉ số truyền", fmt(b["ratio"])], ["Tuổi thọ yêu cầu", f"{fmt(b['life_h'])} h"]])
+    doc.add_paragraph("Values used in the calculation:")
+    table(doc, ["Input", "Value"], [["Output shaft power", f"{fmt(b['p_out_kw'])} kW"], ["Motor speed", f"{fmt(b['n_in_rpm'])} rpm"],
+                                         ["Gear ratio", fmt(b["ratio"])], ["Required life", f"{fmt(b['life_h'])} h"]])
     if rec.get("log"):
-        doc.add_heading("Các thay đổi so với đề bài", 1)
+        doc.add_heading("Changes from the brief", 1)
         for i, c in enumerate(rec["log"], 1):
-            doc.add_paragraph(f"{i}. Yêu cầu: {c['text']}")
-            table(doc, ["Thay đổi", "Trước", "Sau"], c["changes"])
+            doc.add_paragraph(f"{i}. Request: {c['text']}")
+            table(doc, ["Change", "Before", "After"], c["changes"])
     for g in dict.fromkeys(v["group"] for v in rec["values"].values()):
         doc.add_heading(g, 1)
-        table(doc, ["Đại lượng", "Giá trị", "Cách tính / nguồn"],
-              [[v["name"], f"{fmt(v['value'])} {v['unit']}".strip(), ("GIẢ ĐỊNH: " if v["assumed"] else "") + v["how"]] for v in rec["values"].values() if v["group"] == g])
-    doc.add_heading("Kết cấu trục vào", 1)
+        table(doc, ["Quantity", "Value", "Method / source"],
+              [[v["name"], f"{fmt(v['value'])} {v['unit']}".strip(), ("ASSUMED: " if v["assumed"] else "") + v["how"]] for v in rec["values"].values() if v["group"] == g])
+    doc.add_heading("Input shaft layout", 1)
     structure(doc, rec["input"], "in_")
-    doc.add_heading("Kết cấu trục ra", 1)
+    doc.add_heading("Output shaft layout", 1)
     structure(doc, rec)
     w, c = rec["wheel"], rec["case"]
-    doc.add_heading("Kết cấu bánh răng lớn và vỏ hộp", 1)
-    table(doc, ["Kích thước", "Giá trị"], [["Đường kính đỉnh răng", f"{fmt(w['da'])} mm"], ["Moay ơ", f"Ø{w['hub_d']} × {w['hub_l']} mm"],
-                                           ["Đĩa", f"dày {w['web']} mm, {w['holes']} lỗ Ø{w['hole_d']}" if w["rim"] else "đặc, không khoét"], ["Khối lượng bánh răng lớn", f"{fmt(w['mass_kg'])} kg"],
-                                           ["Thành hộp", f"{c['wall']} mm"], ["Bu lông ghép nắp", f"{len(c['bolts'])} × M{c['bolt']}"],
-                                           ["Kích thước bao", " × ".join(vn(c["size"][k], 1) for k in ("length", "width", "height")) + " mm"]])
-    doc.add_heading("Bảng kê chi tiết", 1)
-    table(doc, ["STT", "Tên gọi", "Số lượng", "Vật liệu"], [[str(b["n"]), b["name"], str(b["qty"]), b["material"]] for b in rec["bom"]])
-    doc.add_heading("Kiểm nghiệm", 1)
-    table(doc, ["Nội dung", "Tính được", "Giới hạn", "Kết quả"],
-          [[c["name"], f"{fmt(c['value'])} {c['unit']}".strip(), f"{c['sense']} {fmt(c['limit'])} {c['unit']}".strip(), "Đạt" if c["ok"] else "Không đạt"] for c in rec["checks"]])
-    doc.add_heading("Bản vẽ", 1)
+    doc.add_heading("Gear wheel and housing", 1)
+    table(doc, ["Item", "Value"], [["Tip diameter", f"{fmt(w['da'])} mm"], ["Hub", f"Ø{w['hub_d']} × {w['hub_l']} mm"],
+                                           ["Web", f"{w['web']} mm thick, {w['holes']} holes Ø{w['hole_d']}" if w["rim"] else "solid disc, not lightened"], ["Gear wheel mass", f"{fmt(w['mass_kg'])} kg"],
+                                           ["Housing wall", f"{c['wall']} mm"], ["Cover bolts", f"{len(c['bolts'])} × M{c['bolt']}"],
+                                           ["Overall size", " × ".join(fnum(c["size"][k], 1) for k in ("length", "width", "height")) + " mm"]])
+    doc.add_heading("Parts list", 1)
+    table(doc, ["No.", "Description", "Quantity", "Material"], [[str(b["n"]), b["name"], str(b["qty"]), b["material"]] for b in rec["bom"]])
+    doc.add_heading("Checks", 1)
+    table(doc, ["Check", "Calculated", "Limit", "Result"],
+          [[c["name"], f"{fmt(c['value'])} {c['unit']}".strip(), f"{c['sense']} {fmt(c['limit'])} {c['unit']}".strip(), "Pass" if c["ok"] else "Fail"] for c in rec["checks"]])
+    doc.add_heading("Drawings", 1)
     for name, image in images.items():
         doc.add_paragraph(name)
         doc.add_picture(str(image), width=Cm(16.5))
-    doc.add_heading("Giới hạn", 1)
-    doc.add_paragraph("Các dòng ghi GIẢ ĐỊNH và mọi trị số tra bảng phải được kỹ sư đối chiếu với tiêu chuẩn và catalogue. "
-                      "Dung sai hình học và độ nhám trên bản vẽ là trị số cố định, chưa chọn theo kích thước. Hệ số quá tải khi mở máy là giả định. Vỏ hộp, nắp ổ và bu lông lấy theo kết cấu, chưa tính bền. Chưa tính nhiệt và chọn dầu bôi trơn. Người thiết kế chịu trách nhiệm kiểm tra và ký.")
+    doc.add_heading("Limitations", 1)
+    doc.add_paragraph("Rows marked ASSUMED and every value taken from a table must be checked by an engineer against the standards and catalogues. "
+                      "Geometric tolerances and surface roughness on the drawings are fixed values, not selected by size. The start-up overload factor is assumed. "
+                      "The housing, bearing caps and bolts are proportioned by layout, not strength-checked. Thermal rating and lubricant selection are not calculated. "
+                      "The designer is responsible for checking and signing.")
     doc.save(path)

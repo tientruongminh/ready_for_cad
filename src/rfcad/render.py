@@ -19,7 +19,7 @@ class Backend(MatplotlibBackend):
 def render(doc, *paths):
     """Plot the sheet at true size."""
     w, h = doc.header["$LIMMAX"][:2]
-    doc.styles.get("CHU").dxf.font = "LiberationSans-Regular.ttf"  # same metrics as Arial, present on Linux
+    doc.styles.get("ISO_TEXT").dxf.font = "LiberationSans-Regular.ttf"  # same metrics as Arial, present on Linux
     fig = plt.figure(figsize=(w / 25.4, h / 25.4))
     ax = fig.add_axes([0, 0, 1, 1])
     cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.BLACK, lineweight_scaling=2.5)

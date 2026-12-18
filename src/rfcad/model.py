@@ -83,8 +83,8 @@ def build(rec):
     cut += [rod(20, aw, 0, i["top"] - 5, zt), along(16, i["x1"], ex)]
     cut = cq.Workplane(obj=cq.Compound.makeCompound([s.val() for s in cut]))
     low, top = low.cut(cut, clean=False), top.cut(cut, clean=False)
-    add("case", "Thân hộp dưới", low)
-    add("case", "Nắp hộp trên", top)
+    add("case", "Lower housing", low)
+    add("case", "Housing cover", top)
 
     # shafts with keys, bearings, caps and seals
     for pre, x, g, axial, q in sides:
@@ -105,20 +105,20 @@ def build(rec):
             s = s.cut(slot(key["b"], key["l"], z, key["d"]).translate((0, mid, 0)))
             bars.append((key, slot(key["b"], key["l"], z, z + key["h"]).translate((0, mid, 0))))
         place = lambda o: (o.mirror("XZ") if q < 0 else o).translate((x, 0, 0))
-        add(pre + "shaft", "Trục vào" if pre else "Trục ra", place(s))
+        add(pre + "shaft", "Input shaft" if pre else "Output shaft", place(s))
         for key, o in bars:
-            add("keys", f"Then {key['b']}x{key['h']}x{key['l']}", place(o))
+            add("keys", f"Key {key['b']}x{key['h']}x{key['l']}", place(o))
         for e in (-1, 1):
             y = e * (half + b["B"] / 2)
-            add("brg_in" if pre else "brg_out", f"Ổ bi {b['name']}", _bearing(b).translate((x, y, 0)))
+            add("brg_in" if pre else "brg_out", f"Ball bearing {b['name']}", _bearing(b).translate((x, y, 0)))
         R, db = b["D"] / 2 + c["over"], sh["steps"][-2]["d"]
         so, b0, f1 = seal_od(db, b["D"]) / 2, half + b["B"], face + plate
         for e, hole in ((-q, 0), (q, so)):
             lid = ring(hole, R, face, f1, 0).union(ring(b["D"] / 2 - 5, b["D"] / 2, b0, face, 0))
             holes = [ring(0, k / 2 + .5, face, f1, px - x).translate((0, 0, pz)).val() for px, pz, sgn in screws if sgn == 1 and abs(px - x) < R]
             lid = lid.cut(cq.Workplane(obj=cq.Compound.makeCompound(holes)))
-            add("caps", ("Nắp ổ thủng" if hole else "Nắp ổ kín") + f" Ø{b['D']}", (lid.mirror("XZ") if e < 0 else lid).translate((x, 0, 0)))
-        add("caps", f"Phớt trục Ø{db}", (ring(db / 2, so, face, f1, 0).mirror("XZ") if q < 0 else ring(db / 2, so, face, f1, 0)).translate((x, 0, 0)))
+            add("caps", ("Through bearing cap" if hole else "Blind bearing cap") + f" Ø{b['D']}", (lid.mirror("XZ") if e < 0 else lid).translate((x, 0, 0)))
+        add("caps", f"Shaft seal Ø{db}", (ring(db / 2, so, face, f1, 0).mirror("XZ") if q < 0 else ring(db / 2, so, face, f1, 0)).translate((x, 0, 0)))
 
     # wheel: a gap of the wheel faces the pinion tooth that points at it
     h, bw = w["hub_l"] / 2, w["b"] / 2
@@ -130,18 +130,18 @@ def build(rec):
             a = 2 * pi * n / w["holes"]
             g = g.cut(ring(0, w["hole_d"] / 2, -bw, bw, w["hole_pcd"] / 2 * cos(a)).translate((0, 0, w["hole_pcd"] / 2 * sin(a))))
     g = g.union(ring(0, w["hub_d"] / 2, -h, h)).cut(ring(0, w["bore"] / 2, -h, h)).cut(box(-w["key_b"] / 2, w["key_b"] / 2, -h, h, 0, w["depth"] - w["bore"] / 2))
-    add("wheel", "Bánh răng lớn", g.translate((aw, 0, 0)))
+    add("wheel", "Gear wheel", g.translate((aw, 0, 0)))
     db = rec["shaft"]["steps"][-2]["d"]
-    add("bushing", f"Bạc chặn Ø{db}", ring(db / 2, db / 2 + 5, h, h + GAP, aw))
+    add("bushing", f"Spacer Ø{db}", ring(db / 2, db / 2 + 5, h, h + GAP, aw))
 
     # fasteners
     hexa = lambda x, y, z0, z1: cq.Workplane("XY", origin=(x, y, z0)).polygon(6, 1.8 * bolt).extrude(z1 - z0)
     for x, y in c["bolts"]:
-        add("fasteners", f"Bu lông M{bolt}", hexa(x, y, f, f + .7 * bolt).union(rod(bolt, x, y, -f, f)).union(hexa(x, y, -f - .8 * bolt, -f)))
+        add("fasteners", f"Bolt M{bolt}", hexa(x, y, f, f + .7 * bolt).union(rod(bolt, x, y, -f, f)).union(hexa(x, y, -f - .8 * bolt, -f)))
     for x, z, s in screws:
-        add("fasteners", f"Vít nắp ổ M{k}", pin(x, z, s, k / 2, face - 12, face + plate).union(pin(x, z, s, .8 * k, face + plate, face + plate + .7 * k)))
-    add("fasteners", "Nút thông hơi M20", rod(20, aw, 0, i["top"], zt).union(rod(14, aw, 0, zt, zt + 6)).union(rod(24, aw, 0, zt + 6, zt + 18)))
-    add("fasteners", "Nút tháo dầu M16", along(16, i["x1"], ex).union(along(22, ex, ex + 9)))
+        add("fasteners", f"Bearing cap screw M{k}", pin(x, z, s, k / 2, face - 12, face + plate).union(pin(x, z, s, .8 * k, face + plate, face + plate + .7 * k)))
+    add("fasteners", "Breather M20", rod(20, aw, 0, i["top"], zt).union(rod(14, aw, 0, zt, zt + 6)).union(rod(24, aw, 0, zt + 6, zt + 18)))
+    add("fasteners", "Oil drain plug M16", along(16, i["x1"], ex).union(along(22, ex, ex + 9)))
     return out
 
 
@@ -163,7 +163,7 @@ def _bearing(b):
 
 def plain(s):
     """Names without accents: STEP readers disagree on anything beyond ASCII."""
-    s = s.replace("Đ", "D").replace("đ", "d").replace("Ø", "D")
+    s = s.replace("Ø", "D")
     return "".join(c for c in normalize("NFD", s) if ord(c) < 128)
 
 

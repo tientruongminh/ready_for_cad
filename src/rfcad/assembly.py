@@ -2,7 +2,7 @@
 from math import atan2, cos, pi, sin, sqrt, tan
 
 from .body import GAP, cover, seal_od
-from .sheet import AXIS, HATCH, HIDDEN, PART, THIN, X0, Y0, Al, Sheet, new_doc, vn
+from .sheet import AXIS, HATCH, HIDDEN, PART, THIN, X0, Y0, Al, Sheet, new_doc, fnum
 from .wheel import section
 
 A1, A2 = (841, 594), (594, 420)
@@ -19,7 +19,7 @@ def draw(rec, path):
         if size["length"] * s + 80 + NOTES + 180 <= w and (size["length"] + size["width"]) * s + 130 <= w and upper + max(lower, bom) <= h:
             break
     else:
-        raise ValueError("bản vẽ lắp không vừa khổ A1 ở tỉ lệ 1:5")
+        raise ValueError("the assembly drawing does not fit on A1 at 1:5")
     doc = new_doc(s, sheet)
     S = Sheet(doc, s, rec)
     left = c["inner"]["x0"] - c["wall"] - c["rim"]
@@ -32,20 +32,20 @@ def draw(rec, path):
     with S.part("sheet"):
         notes(S, rec, S.right - 180 - NOTES, Y0 + 125)
         x, y = S.right - 180, Y0 + bom
-        S.table(x, y, (12, 92, 16, 60), [("STT", "Tên gọi", "SL", "Vật liệu")] + [(str(b["n"]), b["name"], str(b["qty"]), b["material"]) for b in rec["bom"]], ROW)
-        S.title("BẢN VẼ LẮP", "", None, 4)
+        S.table(x, y, (12, 92, 16, 60), [("No.", "Description", "Qty", "Material")] + [(str(b["n"]), b["name"], str(b["qty"]), b["material"]) for b in rec["bom"]], ROW)
+        S.title("ASSEMBLY", "", None, 4)
     doc.saveas(path)
     return doc
 
 
 def notes(S, rec, x, y):
     v, b = lambda k: rec["values"][k]["value"], rec["brief"]
-    S.text("ĐẶC TÍNH KỸ THUẬT", (x, y), 4)
-    S.table(x, y - 4, (72, 50), [("Công suất trục ra", f"{vn(b['p_out_kw'])} kW"), ("Số vòng quay trục vào", f"{vn(b['n_in_rpm'])} v/ph"), ("Tỉ số truyền", vn(v("z2") / v("z1"), 2)),
-                                 ("Mô men trục ra", f"{vn(v('t2') / 1000, 1)} N·m"), ("Mô đun, số răng", f"m = {vn(v('m'))}; {v('z1')}/{v('z2')}")], 6)
-    S.text("YÊU CẦU KỸ THUẬT", (x, y - 46), 4)
-    for i, n in enumerate(("1. Rửa sạch các chi tiết trước khi lắp.", "2. Ổ lăn lắp nóng, tì sát vai trục.", "3. Mặt ghép nắp và thân bôi keo làm kín, không đặt đệm.",
-                           "4. Đổ dầu đến khi ngập chân răng bánh răng lớn.", "5. Quay tay nhẹ, không kẹt; chạy thử không tải.")):
+    S.text("TECHNICAL DATA", (x, y), 4)
+    S.table(x, y - 4, (72, 50), [("Output shaft power", f"{fnum(b['p_out_kw'])} kW"), ("Input shaft speed", f"{fnum(b['n_in_rpm'])} rpm"), ("Gear ratio", fnum(v("z2") / v("z1"), 2)),
+                                 ("Output shaft torque", f"{fnum(v('t2') / 1000, 1)} N·m"), ("Module, numbers of teeth", f"m = {fnum(v('m'))}; {v('z1')}/{v('z2')}")], 6)
+    S.text("TECHNICAL REQUIREMENTS", (x, y - 46), 4)
+    for i, n in enumerate(("1. Clean all parts before assembly.", "2. Fit bearings hot, hard against the shaft shoulders.", "3. Seal the cover joint with sealant compound; no gasket.",
+                           "4. Fill with oil until the wheel tooth roots are covered.", "5. Turn by hand: must run freely; then test-run at no load.")):
         S.text(n, (x, y - 53 - i * 5.5), 3)
 
 
@@ -127,9 +127,9 @@ def front(S, c, fx, fy, left):
         S.shape([P(aw - 12, top + 6), P(aw + 12, top + 6), P(aw + 12, top + 18), P(aw - 12, top + 18)])
         S.shape([P(i["x1"] + w, zd - 11), P(i["x1"] + w + 9, zd - 11), P(i["x1"] + w + 9, zd + 11), P(i["x1"] + w, zd + 11)])
     q = (bo["D"] / 2 + c["over"] / 2) * sqrt(0.5)
-    balloons(S, [(*number(rec, "case", "Thân"), P(i["x1"] - 5, -f - 25)), (*number(rec, "case", "Nắp"), P(aw + (r2 - 4) * cos(0.6), (r2 - 4) * sin(0.6))),
-                 (*number(rec, "fasteners", "Vít"), P(aw + q, q)), (*number(rec, "fasteners", "thông hơi"), P(aw + 8, top + 12)),
-                 (*number(rec, "fasteners", "tháo dầu"), P(i["x1"] + w + 6, zd))], fx + right * s + 14, fy + (foot + 20) * s, fy + (top + 8) * s)
+    balloons(S, [(*number(rec, "case", "Lower"), P(i["x1"] - 5, -f - 25)), (*number(rec, "case", "cover"), P(aw + (r2 - 4) * cos(0.6), (r2 - 4) * sin(0.6))),
+                 (*number(rec, "fasteners", "screw"), P(aw + q, q)), (*number(rec, "fasteners", "Breather"), P(aw + 8, top + 12)),
+                 (*number(rec, "fasteners", "drain"), P(i["x1"] + w + 6, zd))], fx + right * s + 14, fy + (foot + 20) * s, fy + (top + 8) * s)
 
 
 def side(S, rec, sx, fy):
@@ -268,10 +268,10 @@ def plan(S, rec, fx, py, left):
         y0, y1 = -(inp["shaft"]["length"] - c["axial_in"]), out["shaft"]["length"] - c["axial_out"]
         S._dim(P(-inp["shaft"]["steps"][-1]["d"] / 2 + 2, y0), P(aw - out["shaft"]["steps"][-1]["d"] / 2 + 2, y1), (fx + left * s - 44, py), 90, "<>", None)
     n = lambda *a: number(rec, *a)
-    li = [(*n("in_shaft"), marks["in_end"]), (*n("brg_in"), marks["in_brg"]), (*n("caps", f"kín Ø{inp['bearing']['D']}"), marks["in_closed"]), (*n("caps", f"thủng Ø{inp['bearing']['D']}"), marks["in_open"]),
-          (*n("caps", "Phớt"), marks["in_seal"]), (n("keys")[0] + 2, "keys", marks["in_B"])]
+    li = [(*n("in_shaft"), marks["in_end"]), (*n("brg_in"), marks["in_brg"]), (*n("caps", f"Blind bearing cap Ø{inp['bearing']['D']}"), marks["in_closed"]), (*n("caps", f"Through bearing cap Ø{inp['bearing']['D']}"), marks["in_open"]),
+          (*n("caps", "seal"), marks["in_seal"]), (n("keys")[0] + 2, "keys", marks["in_B"])]
     ro = [(*n("shaft"), marks["end"]), (*n("wheel"), P(aw + w["df"] / 2 - 4, w["b"] * 0.3)), (*n("brg_out"), marks["brg"]), (n("caps")[0] + 2, "caps", marks["closed"]), (n("caps")[0] + 3, "caps", marks["open"]),
-          (n("caps")[0] + 5, "caps", marks["seal"]), (*n("bushing"), P(aw + db + 2.5, h0 + GAP / 2)), (*n("keys"), marks["A"]), (n("keys")[0] + 1, "keys", marks["B"]), (*n("fasteners", "Bu lông"), P(*c["bolts"][-2]))]
+          (n("caps")[0] + 5, "caps", marks["seal"]), (*n("bushing"), P(aw + db + 2.5, h0 + GAP / 2)), (*n("keys"), marks["A"]), (n("keys")[0] + 1, "keys", marks["B"]), (*n("fasteners", "Bolt"), P(*c["bolts"][-2]))]
     a, b = py + (y0 + 10) * s, py + (y1 - 10) * s
     balloons(S, li, fx + left * s - 28, a, b - 10)
     balloons(S, ro, fx + right * s + 14, a, b)

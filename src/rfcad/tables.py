@@ -29,8 +29,8 @@ MOTOR = [0.55, 0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37]
 
 # steel: gear hardness pair, sigma_b, sigma_yield, trial torsion stress MPa, stress raisers (key, press fit, teeth), hardness note
 MATERIAL = {
-    "45": {"name": "Thép 45", "hb": (245, 230), "sb": 750, "sy": 450, "tau": 20, "key": (1.95, 1.80), "fit": (2.4, 1.9), "teeth": (1.7, 1.55), "note": "HB 192…240"},
-    "40X": {"name": "Thép 40X", "hb": (255, 240), "sb": 850, "sy": 550, "tau": 25, "key": (2.10, 1.95), "fit": (2.7, 2.1), "teeth": (1.75, 1.6), "note": "HB 230…260"},
+    "45": {"name": "C45 steel", "hb": (245, 230), "sb": 750, "sy": 450, "tau": 20, "key": (1.95, 1.80), "fit": (2.4, 1.9), "teeth": (1.7, 1.55), "note": "HB 192…240"},
+    "40X": {"name": "40Cr steel (40X)", "hb": (255, 240), "sb": 850, "sy": 550, "tau": 25, "key": (2.10, 1.95), "fit": (2.7, 2.1), "teeth": (1.75, 1.6), "note": "HB 230…260"},
 }
 
 _SIZE_ALLOY = [0.89, 0.83, 0.77, 0.73, 0.70, 0.66, 0.64, 0.62]
@@ -42,14 +42,14 @@ _SIZE = ([15, 20, 30, 40, 50, 70, 80, 100],
 def at_least(series, x):
     i = bisect_left(series, x - 1e-9)
     if i == len(series):
-        raise ValueError(f"{x:.1f} vượt dãy tiêu chuẩn đang có (lớn nhất {series[-1]})")
+        raise ValueError(f"{x:.1f} is above the available standard series (largest {series[-1]})")
     return series[i]
 
 
 def at_most(series, x):
     ok = [s for s in series if s <= x + 1e-9]
     if not ok:
-        raise ValueError(f"{x:.1f} nhỏ hơn dãy tiêu chuẩn đang có (nhỏ nhất {series[0]})")
+        raise ValueError(f"{x:.1f} is below the available standard series (smallest {series[0]})")
     return ok[-1]
 
 
@@ -57,7 +57,7 @@ def _band(d, bands):
     for lo, hi, value in bands:
         if lo < d <= hi:
             return value
-    raise ValueError(f"không có dung sai cho kích thước {d} mm")
+    raise ValueError(f"no tolerance for size {d} mm")
 
 
 def k6(d):
@@ -87,7 +87,7 @@ def key_for(d):
     for lo, hi, *rest in KEY:
         if lo < d <= hi:
             return tuple(rest)
-    raise ValueError(f"không có then cho trục {d} mm")
+    raise ValueError(f"no key for shaft {d} mm")
 
 
 def size_factor(d, alloy=False):

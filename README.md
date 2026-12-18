@@ -16,7 +16,7 @@ The demo project is the head end of a transfer conveyor, CV-204. All of its docu
 | Ask | Claude answers from the approved documents. Code looks up every quote on the page it names. If sources disagree, or the answer is not there, the app says so |
 | New revision | Number and revision are read from the title block. A lead approves it, the checks run again, and the app lists what cleared and what is new |
 | Access and log | Access by project, an issue log with notes, a Word report, a CSV for Sheets or Excel, and an optional webhook for n8n, Make or Apps Script |
-| Gearbox design | A written brief becomes a calculation, 2D drawings (DXF, PDF), a 3D model (STEP) and a Word report. See [docs/gearbox.vi.md](docs/gearbox.vi.md) (Vietnamese) |
+| Gearbox design | A written brief becomes a calculation, 2D drawings (DXF, PDF), a 3D model (STEP) and a Word report. The app is in English; design notes are in [docs/gearbox.vi.md](docs/gearbox.vi.md) (Vietnamese). [Film](src/rfcad/desk/web/media/gear-film.mp4) |
 
 ## Test results
 

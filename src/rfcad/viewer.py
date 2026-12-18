@@ -70,7 +70,7 @@ class Svg(Backend):
 
 def to_svg(dxf):
     doc, _ = recover.readfile(dxf)
-    doc.styles.get("CHU").dxf.font = "LiberationSans-Regular.ttf"
+    doc.styles.get("ISO_TEXT").dxf.font = "LiberationSans-Regular.ttf"
     (w, h), m = doc.header["$LIMMAX"][:2], doc.modelspace()
     b = Svg(h)
     Frontend(RenderContext(doc), b, config=Configuration(color_policy=ColorPolicy.BLACK)).draw_layout(m)

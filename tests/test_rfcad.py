@@ -27,7 +27,7 @@ def claude_says(monkeypatch, answer):
 
 def edit(monkeypatch, rec, set_=(), reset=(), action="change", reply=""):
     claude_says(monkeypatch, {"action": action, "set": dict(set_), "reset": list(reset), "reply": reply})
-    return chat.respond(rec, "yêu cầu")
+    return chat.respond(rec, "request")
 
 
 def clean(rec):
@@ -72,7 +72,7 @@ def test_typed_over_dimension_is_caught(made):
     dim = next(e for e in doc.modelspace().query("DIMENSION") if abs(e.get_measurement() - 55) < 1e-6)
     next(e for e in doc.blocks.get(dim.dxf.geometry) if e.dxftype() == "MTEXT").text = "%%c56"
     doc.saveas(d / "truc-ra.dxf")
-    assert "Số ghi trên kích thước khớp hình vẽ" in failed(rec, d)
+    assert "Dimension text matches the geometry" in failed(rec, d)
 
 
 def test_moved_outline_is_caught(made):
@@ -82,7 +82,7 @@ def test_moved_outline_is_caught(made):
     pts = o.get_points("xyb")
     o.set_points([(x, y + 1 if i in (4, 5) else y, b) for i, (x, y, b) in enumerate(pts)], format="xyb")
     doc.saveas(d / "truc-ra.dxf")
-    assert "Biên dạng trục khớp hồ sơ thiết kế" in failed(rec, d)
+    assert "Shaft outline matches the design record" in failed(rec, d)
 
 
 def test_deleted_dimension_is_caught(made):
@@ -91,7 +91,7 @@ def test_deleted_dimension_is_caught(made):
     m = doc.modelspace()
     m.delete_entity(m.query("DIMENSION").first)
     doc.saveas(d / "truc-ra.dxf")
-    assert "Bộ kích thước khớp hồ sơ thiết kế" in failed(rec, d)
+    assert "Dimension set matches the design record" in failed(rec, d)
 
 
 def test_overlapping_text_is_caught(made):
@@ -100,20 +100,20 @@ def test_overlapping_text_is_caught(made):
     t = doc.modelspace().query("TEXT").first
     doc.modelspace().add_entity(t.copy())
     doc.saveas(d / "truc-ra.dxf")
-    assert "Chữ không đè nhau" in failed(rec, d)
+    assert "No overlapping text" in failed(rec, d)
 
 
 def test_edited_report_is_caught(made):
     rec, d = made
     doc = Document(d / "thuyet-minh.docx")
-    next(t for t in doc.tables if t.cell(0, 0).text == "Đoạn trục").cell(1, 1).text = "Ø41k6"
+    next(t for t in doc.tables if t.cell(0, 0).text == "Shaft step").cell(1, 1).text = "Ø41k6"
     doc.save(d / "thuyet-minh.docx")
-    assert "Bảng kết cấu trục trong thuyết minh khớp hồ sơ" in failed(rec, d)
+    assert "Shaft layout table in the report matches the record" in failed(rec, d)
 
 
 @pytest.mark.parametrize("answer,msg", [
-    ({"p_out_kw": 5.5, "n_in_rpm": 1450, "ratio": 4, "life_h": None}, "tuổi thọ"),
-    (DE01 | {"other_type": "hộp giảm tốc trục vít"}, "trục vít"),
+    ({"p_out_kw": 5.5, "n_in_rpm": 1450, "ratio": 4, "life_h": None}, "required life"),
+    (DE01 | {"other_type": "worm gear reducer"}, "worm gear"),
 ])
 def test_brief_gaps_are_refused(monkeypatch, answer, msg):
     claude_says(monkeypatch, answer)
@@ -124,11 +124,11 @@ def test_brief_gaps_are_refused(monkeypatch, answer, msg):
 def test_lost_zero_in_report_is_caught(made):
     rec, d = made
     doc = Document(d / "thuyet-minh.docx")
-    cell = next(r.cells[1] for t in doc.tables for r in t.rows if r.cells[0].text == "Mô men uốn tại bánh răng")
+    cell = next(r.cells[1] for t in doc.tables for r in t.rows if r.cells[0].text == "Bending moment at wheel")
     assert cell.text == "64750 N·mm"
     cell.text = "6475 N·mm"
     doc.save(d / "thuyet-minh.docx")
-    assert "Bảng tính trong thuyết minh khớp hồ sơ" in failed(rec, d)
+    assert "Calculation table in the report matches the record" in failed(rec, d)
 
 
 def test_swapped_part_name_is_caught(made):
@@ -137,7 +137,7 @@ def test_swapped_part_name_is_caught(made):
     dim = next(e for e in doc.modelspace().query("DIMENSION") if abs(e.get_measurement() - 55) < 1e-6)
     dim.set_xdata(APP, [(1000, "gear")])
     doc.saveas(d / "truc-ra.dxf")
-    assert "Bộ kích thước khớp hồ sơ thiết kế" in failed(rec, d)
+    assert "Dimension set matches the design record" in failed(rec, d)
 
 
 def test_untagged_line_is_caught(made):
@@ -145,7 +145,7 @@ def test_untagged_line_is_caught(made):
     doc = ezdxf.readfile(d / "truc-ra.dxf")
     doc.modelspace().add_line((100, 100), (110, 100))
     doc.saveas(d / "truc-ra.dxf")
-    assert failed(rec, d) == ["Mọi nét đều gắn với một chi tiết"]
+    assert failed(rec, d) == ["Every entity is tagged with a part"]
 
 
 def test_svg_covers_every_part(made):
@@ -159,22 +159,22 @@ def test_chat_change_rebuilds_files(made, monkeypatch):
     rec, d = made
     new, _, _ = edit(monkeypatch, rec, {"d_coupling": 40, "p_out_kw": None})
     assert new["shaft"]["steps"][4]["d"] == 40 and rec["shaft"]["steps"][4]["d"] == 35
-    assert any(c[0] == "Đoạn lắp khớp nối" for c in new["log"][0]["changes"])
+    assert any(c[0] == "Coupling seat" for c in new["log"][0]["changes"])
     assert clean(build(new, d / "v2"))
     back, _, _ = edit(monkeypatch, new, reset=["d_coupling"])
     assert json.dumps(back["shaft"]) == json.dumps(rec["shaft"]) and len(back["log"]) == 2
 
 
-@pytest.mark.parametrize("pin,msg", [({"d_coupling": 22}, "mỏi tại khớp nối"), ({"d_coupling": 33}, "dãy"), ({"aw": 80}, "khoảng cách trục 80"), ({"aw": 100}, "tiếp xúc"),
-                                     ({"bearing": "6205"}, "vai trục|ổ"), ({"d_coupling": 40, "d_gear": 45}, "lớn hơn ngõng ổ")])
+@pytest.mark.parametrize("pin,msg", [({"d_coupling": 22}, "Fatigue safety factor at coupling"), ({"d_coupling": 33}, "series"), ({"aw": 80}, "centre distance 80"), ({"aw": 100}, "contact"),
+                                     ({"bearing": "6205"}, "shoulder|bearing"), ({"d_coupling": 40, "d_gear": 45}, "larger than the bearing seat")])
 def test_unsafe_choice_is_refused(made, monkeypatch, pin, msg):
     with pytest.raises(DesignError, match=msg):
         edit(monkeypatch, made[0], pin)
 
 
 def test_answer_changes_nothing_and_flags_unknown_numbers(made, monkeypatch):
-    new, _, odd = edit(monkeypatch, made[0], action="answer", reply="Ø35 vì cần 33,09 mm; hệ số 7,95; mô men 144,9 N·m; ổ 6208; độ võng 0,037 mm, tải 8123 N.")
-    assert new is None and odd == ["0,037", "8123"]
+    new, _, odd = edit(monkeypatch, made[0], action="answer", reply="Ø35 because 33.09 mm is required; factor 7.95; torque 144.9 N·m; bearing 6208; deflection 0.037 mm, load 8123 N.")
+    assert new is None and odd == ["0.037", "8123"]
 
 
 def test_svg_keeps_accents_separate():
@@ -185,7 +185,7 @@ def test_svg_keeps_accents_separate():
     from rfcad.viewer import Svg
     b = Svg(297)
     b.entity_stack.append((SimpleNamespace(dxftype=lambda: "TEXT"), None))
-    b.draw_filled_paths([fonts.make_font("LiberationSans-Regular.ttf", 5).text_path("ế")], None)
+    b.draw_filled_paths([fonts.make_font("LiberationSans-Regular.ttf", 5).text_path("\u1ebf")], None)
     assert b.out[-1].count("M") == 4  # body, its counter, circumflex, acute
 
 
@@ -204,7 +204,7 @@ def shift(part, layer=PART):
     return change
 
 
-@pytest.mark.parametrize("sheet,part,name", [("banh-rang", "wheel", "Mặt cắt bánh răng khớp hồ sơ thiết kế"), ("lap", "gear", "Trục và khoảng cách trục trên bản lắp khớp hồ sơ thiết kế")])
+@pytest.mark.parametrize("sheet,part,name", [("banh-rang", "wheel", "Wheel section matches the design record"), ("lap", "gear", "Shafts and centre distance on the assembly match the design record")])
 def test_moved_edge_on_other_sheets_is_caught(made, sheet, part, name):
     rec, d = made
     spoil(d, sheet, shift(part))
@@ -215,7 +215,7 @@ def test_moved_edge_on_other_sheets_is_caught(made, sheet, part, name):
 def test_lost_dimension_is_caught_on_every_sheet(made, sheet):
     rec, d = made
     spoil(d, sheet, lambda m: m.delete_entity(m.query("DIMENSION").first))
-    assert "Bộ kích thước khớp hồ sơ thiết kế" in failed(rec, d)
+    assert "Dimension set matches the design record" in failed(rec, d)
 
 
 def test_wrong_solid_is_caught(made):
@@ -228,13 +228,13 @@ def test_wrong_solid_is_caught(made):
         out.add(c.obj, name=c.name, loc=cq.Location((0, -3, 0)) if "|wheel|" in c.name else c.loc)
     out.export(str(d / STEP))
     bad = [c["name"] for c in check_model(rec, d) if not c["ok"]]
-    assert "Số chi tiết 3D khớp bảng kê" in bad and "Không có chi tiết nào đè lên nhau" in bad
+    assert "3D part count matches the parts list" in bad and "No parts interfere" in bad
 
 
 def test_material_and_input_shaft_can_be_changed(made, monkeypatch):
     new, _, _ = edit(monkeypatch, made[0], {"material": "40X", "d_in_coupling": 24})
     assert new["material"] == "40X" and new["input"]["shaft"]["steps"][-1]["d"] == 24
-    assert {"Vật liệu", "Trục vào: đoạn lắp khớp nối"} <= {c[0] for c in new["log"][0]["changes"]}
+    assert {"Material", "Input shaft: coupling seat"} <= {c[0] for c in new["log"][0]["changes"]}
 
 
 def test_part_names_are_unique():

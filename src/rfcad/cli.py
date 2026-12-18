@@ -22,7 +22,7 @@ def run(text, out):
     except ValueError:
         inputs = read(text)
     if not isinstance(inputs, dict):
-        raise DesignError("đầu vào JSON phải là một đối tượng")
+        raise DesignError("JSON input must be an object")
     rec = design(inputs, inputs.get("choices"))
     rec["source"], rec["log"] = text, []
     return build(rec, out)
@@ -53,14 +53,14 @@ def model_files(rec, out):
 def main():
     p = argparse.ArgumentParser(prog="rfcad")
     sub = p.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("run", help="đề bài (.txt hoặc .json) -> bản vẽ, thuyết minh, kết quả kiểm")
+    r = sub.add_parser("run", help="brief (.txt or .json) -> drawings, calculation report, check results")
     r.add_argument("brief", type=Path)
     r.add_argument("-o", "--out", type=Path, default=Path("out/run"))
-    c = sub.add_parser("chat", help="sửa hoặc hỏi về thiết kế đã có bằng lời")
-    c.add_argument("source", type=Path, help="thư mục kết quả có record.json")
+    c = sub.add_parser("chat", help="change or ask about an existing design in plain words")
+    c.add_argument("source", type=Path, help="output folder containing record.json")
     c.add_argument("message")
-    c.add_argument("-o", "--out", type=Path, required=True, help="thư mục cho bản đã sửa")
-    w = sub.add_parser("web", help="mở giao diện trên máy này")
+    c.add_argument("-o", "--out", type=Path, required=True, help="folder for the revised design")
+    w = sub.add_parser("web", help="start the local web interface")
     w.add_argument("--port", type=int, default=8765)
     a = p.parse_args()
     if a.cmd == "web":
@@ -74,18 +74,18 @@ def main():
             if rec is None:
                 print(reply)
                 if odd:
-                    print("Lưu ý, số không có trong hồ sơ tính: " + ", ".join(odd))
+                    print("Note, numbers not found in the design record: " + ", ".join(odd))
                 return 0
             for name, old, new in rec["log"][-1]["changes"]:
                 print(f"{name}: {old} → {new}")
             build(rec, a.out)
     except DesignError as e:
-        print(f"Dừng: {e}", file=sys.stderr)
+        print(f"Stopped: {e}", file=sys.stderr)
         return 2
     for c in rec["checks"]:
-        print(f"{'ĐẠT ' if c['ok'] else 'LỖI '} {c['name']}: {c['value']:.2f} {c['sense']} {c['limit']:.2f} {c['unit']}")
+        print(f"{'PASS' if c['ok'] else 'FAIL'} {c['name']}: {c['value']:.2f} {c['sense']} {c['limit']:.2f} {c['unit']}")
     for c in rec["file_checks"]:
-        print(f"{'ĐẠT ' if c['ok'] else 'LỖI '} [{c['file']}] {c['name']} {c['detail']}")
+        print(f"{'PASS' if c['ok'] else 'FAIL'} [{c['file']}] {c['name']} {c['detail']}")
     print(f"File: {a.out}")
     return 0 if all(c["ok"] for c in rec["file_checks"]) else 1
 

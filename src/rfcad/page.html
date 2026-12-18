@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>ready_for_cad</title>
 <script type="importmap">{"imports":{"three":"/three/build/three.module.min.js"}}</script>
 <style>
@@ -31,50 +31,51 @@ nav{display:flex;gap:16px;flex-wrap:wrap}a{color:var(--blue)}
 mark{background:#ffe9ad;padding:0 4px}details{margin-top:18px}summary{cursor:pointer;font-weight:600;font-size:17px;margin-bottom:8px}
 @media(max-width:980px){.work{grid-template-columns:minmax(0,1fr)}}
 </style>
-<main><h1>Hộp giảm tốc một cấp</h1>
-<p>Nhập đề bài có công suất trục ra, số vòng quay động cơ, tỉ số truyền và tuổi thọ. Kết quả gồm bốn bản vẽ, mô hình 3D và thuyết minh. Bấm vào chi tiết để xem cách tính, hoặc nhắn để sửa thiết kế.</p>
-<form id="new"><label for="b">Đề bài</label><textarea id="b" required>Thiết kế hộp giảm tốc một cấp bánh răng trụ răng thẳng. Công suất trên trục ra 5,5 kW, động cơ quay 1450 vòng/phút, tỉ số truyền 4, làm việc 20000 giờ, tải trọng êm.</textarea>
-<button>Thiết kế</button></form><div id="state" role="status"></div>
+<main><h1>Single-stage gear reducer</h1>
+<p>Enter a brief with the output shaft power, motor speed, gear ratio and required life. You get four drawings, a 3D model and a calculation report. Click a part to see how it was calculated, or send a message to change the design.</p>
+<form id="new"><label for="b">Brief</label><textarea id="b" required>Design a single-stage spur gear reducer. Output shaft power 5.5 kW, motor 1450 rpm, ratio 4, life 20000 hours, moderate shock load.</textarea>
+<button>Design</button></form><div id="state" role="status"></div>
 <section id="r" hidden>
-<div class="bar" id="vers" aria-label="Các phiên bản"></div>
+<div class="bar" id="vers" aria-label="Versions"></div>
 <div class="work"><div>
-<div class="bar" id="tabs" aria-label="Chọn bản vẽ"></div>
+<div class="bar" id="tabs" aria-label="Choose drawing"></div>
 <div id="view"></div>
-<div class="bar" style="margin-top:8px"><button class="q" id="in" type="button">Phóng to</button><button class="q" id="outz" type="button">Thu nhỏ</button><button class="q" id="fit" type="button">Vừa khung</button><button class="q" id="open" type="button" aria-pressed="false" hidden>Ẩn vỏ hộp</button></div>
-<div class="bar" id="parts" aria-label="Chọn chi tiết"></div>
+<div class="bar" style="margin-top:8px"><button class="q" id="in" type="button">Zoom in</button><button class="q" id="outz" type="button">Zoom out</button><button class="q" id="fit" type="button">Fit</button><button class="q" id="open" type="button" aria-pressed="false" hidden>Hide housing</button></div>
+<div class="bar" id="parts" aria-label="Choose part"></div>
 <nav id="f"></nav>
-<details><summary>Đối chiếu file</summary><div class="wrap"><table id="fc"></table></div></details>
-<details><summary>Kiểm bền</summary><div class="wrap"><table id="c"></table></div></details>
-<details><summary>Tất cả bước tính</summary><div class="wrap"><table id="v"></table></div></details>
+<details><summary>File checks</summary><div class="wrap"><table id="fc"></table></div></details>
+<details><summary>Strength checks</summary><div class="wrap"><table id="c"></table></div></details>
+<details><summary>All calculation steps</summary><div class="wrap"><table id="v"></table></div></details>
 </div><aside>
-<section><h2>Sửa hoặc hỏi về thiết kế</h2><div id="log" role="log"></div>
-<form id="chat"><label for="m" id="ml">Tin nhắn</label><textarea id="m" rows="2" required placeholder="Ví dụ: đổi công suất sang 7,5 kW"></textarea><button>Gửi</button></form></section>
-<section><h2 id="pn">Chi tiết đang chọn</h2><p id="ph">Bấm vào một chi tiết hoặc kích thước trên bản vẽ, hay một khối trong mô hình 3D.</p><div class="wrap"><table id="pi"></table></div></section>
+<section><h2>Change or ask about the design</h2><div id="log" role="log"></div>
+<form id="chat"><label for="m" id="ml">Message</label><textarea id="m" rows="2" required placeholder="For example: change the power to 7.5 kW"></textarea><button>Send</button></form></section>
+<section><h2 id="pn">Selected part</h2><p id="ph">Click a part or dimension on a drawing, or a solid in the 3D model.</p><div class="wrap"><table id="pi"></table></div></section>
 </aside></div></section></main>
 <script>
-const $=i=>document.getElementById(i),n=x=>typeof x=='number'?x.toLocaleString('vi',{maximumFractionDigits:Math.abs(x)>=1000?0:Math.abs(x)>=1?2:3,useGrouping:false}):x
+const $=i=>document.getElementById(i),n=x=>typeof x=='number'?x.toLocaleString('en',{maximumFractionDigits:Math.abs(x)>=1000?0:Math.abs(x)>=1?2:3,useGrouping:false}):x
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-const rows=(t,head,data)=>{t.replaceChildren();for(const[r,tag]of[[head,'th'],...data.map(d=>[d,'td'])]){const tr=t.insertRow();for(const c of r){const e=el(tag);if(c&&c.assumed)e.append(el('mark','','giả định'),' '+c.text);else e.textContent=c;tr.append(e)}}}
-const val=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.assumed?{assumed:1,text:x.how}:x.how],chk=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.sense+' '+(n(x.limit)+' '+x.unit).trim(),x.ok?'Đạt':'Không đạt']
-const TABS={'truc-ra':'Trục ra','truc-vao':'Trục vào','banh-rang':'Bánh răng lớn',lap:'Bản vẽ lắp','3d':'Mô hình 3D'}
+const rows=(t,head,data)=>{t.replaceChildren();for(const[r,tag]of[[head,'th'],...data.map(d=>[d,'td'])]){const tr=t.insertRow();for(const c of r){const e=el(tag);if(c&&c.assumed)e.append(el('mark','','assumed'),' '+c.text);else e.textContent=c;tr.append(e)}}}
+const val=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.assumed?{assumed:1,text:x.how}:x.how],chk=x=>[x.name,(n(x.value)+' '+x.unit).trim(),x.sense+' '+(n(x.limit)+' '+x.unit).trim(),x.ok?'Pass':'Fail']
+const TABS={'truc-ra':'Output shaft','truc-vao':'Input shaft','banh-rang':'Gear wheel',lap:'Assembly','3d':'3D model'}
+const DL={'truc-ra':'output-shaft','truc-vao':'input-shaft','banh-rang':'gear-wheel',lap:'assembly','hop-giam-toc':'gear-reducer','thuyet-minh':'calculation-report'}
 let vs=[],cur=-1,part=null,hist=[],box,full,tab='truc-ra',gl=null,turn=0,busy=false
 const post=async(u,b)=>{const q=await fetch(u,{method:'POST',body:b}),d=await q.json();if(!q.ok)throw Error(d.error);return d}
 const lock=b=>{busy=b;for(const x of document.querySelectorAll('form button,#vers button'))x.disabled=b}
 
 async function show(i){cur=i;const r=vs[i].record
-$('vers').replaceChildren(el('span','','Phiên bản:'),...vs.map((v,k)=>{const b=el('button','q',String(k+1));b.type='button';b.setAttribute('aria-pressed',k==i);b.onclick=()=>show(k).catch(e=>say(0,e.message));return b}))
-const bad=r.file_checks.filter(x=>!x.ok).length;$('state').className=bad?'bad':'';$('state').textContent=bad?bad+' mục đối chiếu không đạt. Không dùng bộ file này.':'Phiên bản '+(i+1)+': mọi mục đối chiếu đều đạt.'
-rows($('fc'),['File','Mục','Kết quả','Chi tiết'],r.file_checks.map(x=>[x.file,x.name,x.ok?'Đạt':'Không đạt',x.detail]))
-rows($('c'),['Mục','Tính được','Giới hạn','Kết quả'],r.checks.map(chk));rows($('v'),['Đại lượng','Giá trị','Cách tính, nguồn'],Object.values(r.values).map(val))
+$('vers').replaceChildren(el('span','','Version:'),...vs.map((v,k)=>{const b=el('button','q',String(k+1));b.type='button';b.setAttribute('aria-pressed',k==i);b.onclick=()=>show(k).catch(e=>say(0,e.message));return b}))
+const bad=r.file_checks.filter(x=>!x.ok).length;$('state').className=bad?'bad':'';$('state').textContent=bad?bad+' file checks failed. Do not use this set of files.':'Version '+(i+1)+': all file checks passed.'
+rows($('fc'),['File','Check','Result','Detail'],r.file_checks.map(x=>[x.file,x.name,x.ok?'Pass':'Fail',x.detail]))
+rows($('c'),['Check','Calculated','Limit','Result'],r.checks.map(chk));rows($('v'),['Quantity','Value','Method, source'],Object.values(r.values).map(val))
 $('r').hidden=false;await view(tab,true)}
 
 // one tab at a time: a sheet as SVG or the solid model
 async function view(t,keep){const my=++turn,{id,record:r}=vs[cur],u='/files/'+id+'/',is3=t=='3d';let found
 $('tabs').replaceChildren(...Object.entries(TABS).map(([k,n])=>{const b=el('button','q',n);b.type='button';b.setAttribute('aria-pressed',k==t);b.onclick=()=>view(k).catch(e=>say(0,e.message));return b}))
-$('f').replaceChildren(...[...(is3?[['hop-giam-toc.step','Mô hình STEP'],['hop-giam-toc.glb','Mô hình GLB']]:[[t+'.pdf','Bản vẽ PDF'],[t+'.dxf','Bản vẽ DXF']]),['thuyet-minh.docx','Thuyết minh Word'],['record.json','Hồ sơ tính JSON']].map(([f,n])=>{const a=el('a','',n);a.href=u+f;a.download=f;return a}))
+$('f').replaceChildren(...[...(is3?[['hop-giam-toc.step','STEP model'],['hop-giam-toc.glb','GLB model']]:[[t+'.pdf','PDF drawing'],[t+'.dxf','DXF drawing']]),['thuyet-minh.docx','Word report'],['record.json','JSON design record']].map(([f,n])=>{const a=el('a','',n);a.href=u+f;a.download=f.replace(/^[^.]+/,s=>DL[s]||s);return a}))
 $('open').hidden=!is3
 if(is3){if(!gl)gl=await solid();if(my!=turn)return;const ok=await gl.load(u+'hop-giam-toc.glb',keep&&tab==t);if(my!=turn||!ok)return;V.replaceChildren(gl.canvas);gl.size();found=gl.parts()}
-else{const q=await fetch(u+t+'.svg');if(!q.ok)throw Error('không tải được bản vẽ');const svg=await q.text();if(my!=turn)return
+else{const q=await fetch(u+t+'.svg');if(!q.ok)throw Error('could not load the drawing');const svg=await q.text();if(my!=turn)return
 V.innerHTML=svg;const f=V.querySelector('svg').getAttribute('viewBox').split(' ').map(Number);if(!keep||tab!=t||!box||f[2]!=full[2])box=[...f];full=f;zoom();found=new Set([...V.querySelectorAll('g[data-part]')].map(g=>g.dataset.part))}
 tab=t
 $('parts').replaceChildren(...Object.entries(r.parts).filter(([k])=>k!='sheet'&&found.has(k)).map(([k,p])=>{const b=el('button','q',p.name);b.type='button';b.dataset.p=k;b.onclick=()=>pick(part==k?null:k);return b}))
@@ -98,18 +99,18 @@ async load(u,keep){if(u==url)return true;const g=await new GLTFLoader().loadAsyn
 root=g.scene;url=u;meshes=[];root.traverse(o=>{if(!o.isMesh)return;let n=o;while(n&&!(n.userData.name||'').includes('|'))n=n.parent;o.userData.part=n?n.userData.name.split('|')[1]:'';o.material=o.material.clone();o.material.metalness=.25;o.material.roughness=.55;meshes.push(o)});for(const m of meshes)m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry,25),ink));S.add(root);C.aspect=V.clientWidth/V.clientHeight;if(!keep)fit();cover();return true}}}
 
 function pick(p){part=p;const r=vs[cur].record;mark('on',p);for(const b of $('parts').children)b.setAttribute('aria-pressed',b.dataset.p==p)
-$('ph').hidden=!!p;$('pi').replaceChildren();$('pn').textContent=p?r.parts[p].name:'Chi tiết đang chọn';$('ml').textContent=p?'Tin nhắn về: '+r.parts[p].name:'Tin nhắn';if(!p)return
+$('ph').hidden=!!p;$('pi').replaceChildren();$('pn').textContent=p?r.parts[p].name:'Selected part';$('ml').textContent=p?'Message about: '+r.parts[p].name:'Message';if(!p)return
 const d=[],mm=x=>n(x)+' mm',w=r.wheel,c=r.case
 for(const[o,pre]of[[r,''],[r.input,'in_']]){const s=o.shaft.steps.find(x=>x.role==p),k=o.shaft.keys.find(x=>pre+'key_'+x.tag==p),b=o.bearing
-if(s)d.push(['Đường kính','Ø'+n(s.d)+(s.tol?s.tol.fit:''),s.tol?'sai lệch '+s.tol.dev.map(x=>(x>0?'+':'')+n(x)).join(' / '):'không ghi dung sai'],['Chiều dài',mm(s.l),'kết cấu'])
-if(p.startsWith(pre+'bearing')||p==(pre?'brg_in':'brg_out'))d.push(['Ổ lăn',b.name,`d ${b.d}, D ${b.D}, B ${b.B} mm, C ${n(b.C_kN)} kN`])
-if(k)d.push(['Then b×h×l',`${k.b}×${k.h}×${k.l}`,'tra theo đường kính Ø'+k.d],['Chiều sâu rãnh t1',mm(k.t1),'tra bảng'])
-if(p==pre+'shaft')d.push(['Chiều dài',mm(o.shaft.length),'tổng các đoạn'],['Khối lượng',n(o.shaft.mass_kg)+' kg','thể tích × 7,85'],['Vật liệu',o.shaft.material,''])}
-if(p=='wheel')d.push(['Lỗ moay ơ','Ø'+w.bore+'H7','lắp với trục k6'],['Moay ơ',`Ø${w.hub_d} × ${n(w.hub_l)} mm`,'kết cấu'],['Đĩa',w.rim?`dày ${w.web} mm, ${w.holes} lỗ Ø${w.hole_d}`:'đặc','kết cấu'],['Khối lượng',n(w.mass_kg)+' kg','thể tích × 7,85'],['Vật liệu',w.material,''])
-if(p=='case')d.push(['Kích thước bao',`${n(c.size.length)} × ${n(c.size.width)} × ${n(c.size.height)} mm`,'kết cấu'],['Bu lông ghép nắp',`${c.bolts.length} × M${c.bolt}`,'kết cấu, chưa tính bền'])
-for(const b of r.bom)if(b.part==p)d.push([b.name,b.qty+' cái',b.material||'mua sẵn'])
-const P=r.parts[p];d.push(...P.values.map(x=>val(r.values[x])),...r.checks.filter(x=>P.checks.includes(x.name)).map(chk).map(x=>[x[0],x[1],'cần '+x[2]+': '+x[3].toLowerCase()]))
-if(d.length)rows($('pi'),['Đại lượng','Giá trị','Cách tính, nguồn'],d)}
+if(s)d.push(['Diameter','Ø'+n(s.d)+(s.tol?s.tol.fit:''),s.tol?'deviations '+s.tol.dev.map(x=>(x>0?'+':'')+n(x)).join(' / '):'no tolerance shown'],['Length',mm(s.l),'layout'])
+if(p.startsWith(pre+'bearing')||p==(pre?'brg_in':'brg_out'))d.push(['Bearing',b.name,`d ${b.d}, D ${b.D}, B ${b.B} mm, C ${n(b.C_kN)} kN`])
+if(k)d.push(['Key b×h×l',`${k.b}×${k.h}×${k.l}`,'from table for Ø'+k.d],['Keyway depth t1',mm(k.t1),'from table'])
+if(p==pre+'shaft')d.push(['Length',mm(o.shaft.length),'sum of steps'],['Mass',n(o.shaft.mass_kg)+' kg','volume × 7.85'],['Material',o.shaft.material,''])}
+if(p=='wheel')d.push(['Hub bore','Ø'+w.bore+'H7','fits shaft k6'],['Hub',`Ø${w.hub_d} × ${n(w.hub_l)} mm`,'layout'],['Web',w.rim?`${w.web} mm thick, ${w.holes} holes Ø${w.hole_d}`:'solid','layout'],['Mass',n(w.mass_kg)+' kg','volume × 7.85'],['Material',w.material,''])
+if(p=='case')d.push(['Overall size',`${n(c.size.length)} × ${n(c.size.width)} × ${n(c.size.height)} mm`,'layout'],['Cover bolts',`${c.bolts.length} × M${c.bolt}`,'layout, not strength-checked'])
+for(const b of r.bom)if(b.part==p)d.push([b.name,b.qty+' off',b.material||'bought-out'])
+const P=r.parts[p];d.push(...P.values.map(x=>val(r.values[x])),...r.checks.filter(x=>P.checks.includes(x.name)).map(chk).map(x=>[x[0],x[1],'required '+x[2]+': '+x[3].toLowerCase()]))
+if(d.length)rows($('pi'),['Quantity','Value','Method, source'],d)}
 const mark=(c,p)=>{if(tab=='3d'){if(c=='on')gl.mark(p);return}for(const g of $('view').querySelectorAll('g[data-part]'))g.classList.toggle(c,!!p&&g.dataset.part==p)}
 
 // pan and zoom by viewBox; a press that does not move is a click
@@ -123,13 +124,13 @@ V.onpointermove=e=>{if(tab=='3d')return;if(!drag)return mark('hot',at(e));const 
 V.onpointerup=e=>{const d=drag;drag=null;if(d&&!d.m)pick(at(e)||null)};V.onpointercancel=()=>drag=null;V.onpointerleave=()=>mark('hot',null)
 
 const say=(me,t)=>{const d=el('div',me?'me':'ai',t);$('log').append(d);d.scrollIntoView({block:'nearest'});return d}
-$('new').onsubmit=async e=>{e.preventDefault();if(busy)return;lock(true);$('r').hidden=true;$('state').className='';$('state').textContent='Đang đọc đề, tính, vẽ và dựng 3D, khoảng nửa phút…'
-try{const d=await post('/run',$('b').value);vs=[d];part=null;hist=[];box=null;tab='truc-ra';$('log').replaceChildren();await show(0)}catch(x){$('state').className='bad';$('state').textContent='Dừng: '+x.message}lock(false)}
-$('chat').onsubmit=async e=>{e.preventDefault();const t=$('m').value.trim();if(busy||!t)return;lock(true);say(1,t);const w=say(0,'Đang xử lý…');let a
+$('new').onsubmit=async e=>{e.preventDefault();if(busy)return;lock(true);$('r').hidden=true;$('state').className='';$('state').textContent='Reading the brief, calculating, drawing and building the 3D model, about half a minute…'
+try{const d=await post('/run',$('b').value);vs=[d];part=null;hist=[];box=null;tab='truc-ra';$('log').replaceChildren();await show(0)}catch(x){$('state').className='bad';$('state').textContent='Stopped: '+x.message}lock(false)}
+$('chat').onsubmit=async e=>{e.preventDefault();const t=$('m').value.trim();if(busy||!t)return;lock(true);say(1,t);const w=say(0,'Working…');let a
 try{const d=await post('/chat',JSON.stringify({id:vs[cur].id,message:t,part,history:hist}));$('m').value=''
-if(d.record){const from=cur+1;vs.push(d);await show(vs.length-1);const c=d.record.log.at(-1).changes;w.textContent=`Đã tạo phiên bản ${vs.length} từ phiên bản ${from}.`;const tb=el('table');rows(tb,['Thay đổi','Trước','Sau'],c);const wr=el('div','wrap');wr.append(tb);w.append(wr);if(d.record.file_checks.some(x=>!x.ok))w.append(el('span','warn','Bản vẽ phiên bản này có lỗi khi đối chiếu. Không dùng bộ file này.'));a='Đã sửa: '+c.map(x=>`${x[0]} ${x[1]} → ${x[2]}`).join('; ')}
-else{w.textContent=a=d.reply;if(d.unverified.length)w.append(el('span','warn','Số không có trong hồ sơ tính, cần kiểm lại: '+d.unverified.join('; ')))}}
-catch(x){a='Không sửa: '+x.message;w.textContent=a+(vs.length?'. Thiết kế hiện tại giữ nguyên.':'');w.classList.add('bad')}
+if(d.record){const from=cur+1;vs.push(d);await show(vs.length-1);const c=d.record.log.at(-1).changes;w.textContent=`Created version ${vs.length} from version ${from}.`;const tb=el('table');rows(tb,['Change','Before','After'],c);const wr=el('div','wrap');wr.append(tb);w.append(wr);if(d.record.file_checks.some(x=>!x.ok))w.append(el('span','warn','The drawings in this version failed the file checks. Do not use this set of files.'));a='Changed: '+c.map(x=>`${x[0]} ${x[1]} → ${x[2]}`).join('; ')}
+else{w.textContent=a=d.reply;if(d.unverified.length)w.append(el('span','warn','Numbers not found in the design record, please check: '+d.unverified.join('; ')))}}
+catch(x){a='Not changed: '+x.message;w.textContent=a+(vs.length?'. The current design is kept.':'');w.classList.add('bad')}
 hist.push({role:'user',text:t.slice(0,600)},{role:'assistant',text:a.slice(0,600)});hist=hist.slice(-8);w.scrollIntoView({block:'nearest'});lock(false)}
 $('m').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('chat').requestSubmit()}}
 </script></html>
